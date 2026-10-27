@@ -1,0 +1,9 @@
+[Unit]
+Description=Check PMAF offline trial every minute
+[Timer]
+OnBootSec=60
+OnUnitInactiveSec=60
+AccuracySec=5
+Unit=pmaf-trial-monitor.service
+[Install]
+WantedBy=timers.target

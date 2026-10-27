@@ -1,0 +1,406 @@
+{
+  "before_freeze_required": [
+    "official_release_times_and_timezone_evidence",
+    "complete_series_keys_units_adjustments_and_region_definitions",
+    "24_observation_histories_thresholds_and_scales",
+    "first_release_sources_and_extraction_positions",
+    "EU_final_eligibility_and_counts",
+    "API_model_versions_parameters_and_access_test",
+    "Google_Cloud_72_hour_dry_run_and_budget_stop_check",
+    "QB_reconstruction_and_content_comparison",
+    "cloud_billing_trial_eligibility_remaining_credit_and_expiry",
+    "Linux_Python_dependencies_software_schema_config_QB_versions",
+    "development_to_experiment_release_changes",
+    "email_delivery_and_external_heartbeat_monitoring_test",
+    "backup_restore_test",
+    "all_official_extractors_tested_on_two_past_releases"
+  ],
+  "budget": {
+    "cloud_allocation_jpy": 6000,
+    "cloud_budget_alerts_are_hard_cap": false,
+    "final_stop_amount_requires_billing_review": true,
+    "include_cloud_costs": true,
+    "include_dry_run_and_retries": true,
+    "internal_stop_jpy_provisional": 19000,
+    "require_funding_through_followup_and_export": true,
+    "reserve_for_tax_fx_and_billing_jpy": 5000,
+    "reserve_inflight_request_cost": true,
+    "total_limit_jpy": 30000,
+    "trial_credit_policy": "use_if_eligible_without_increasing_experiment_scope",
+    "trial_credit_usd": 300,
+    "trial_duration_days": 90,
+    "trial_eligibility": null,
+    "trial_expiry": null,
+    "trial_remaining_credit_usd": null
+  },
+  "classification": {
+    "europe_groups": [
+      "Labour market",
+      "Consumer prices",
+      "Industry, trade and services",
+      "International trade"
+    ],
+    "europe_source": "https://ec.europa.eu/eurostat/cache/metadata/EN/euroind_esms.htm",
+    "europe_system": "Eurostat euroind ESMS section 3.1",
+    "mapping_document": "03_解析分類の根拠と対応表.md",
+    "pool_europe_and_us_by_group": false,
+    "us_system": "official_release_type"
+  },
+  "collection": {
+    "allow_quarterly_series": false,
+    "allow_revision_only_releases": false,
+    "deduplicate_by": [
+      "agency",
+      "series_dimensions",
+      "region",
+      "reference_month",
+      "resolution_vintage"
+    ],
+    "frequency": "monthly",
+    "publisher_timezones": {
+      "BEA": "America/New_York",
+      "BLS": "America/New_York",
+      "Eurostat": "Europe/Luxembourg",
+      "FRB": "America/New_York"
+    },
+    "random_sampling": false,
+    "release_date_basis": "publisher_local_date",
+    "release_date_end_inclusive": "2026-11-25",
+    "release_date_start_inclusive": "2026-10-27",
+    "require_exact_official_release_time": true,
+    "selection": "all_eligible_targets_in_registered_series",
+    "series_scope": [
+      {
+        "analysis_group": "労働市場",
+        "regions": [
+          "EU27_2020",
+          "EA21"
+        ],
+        "registry_id": "EU-LAB-01",
+        "release_type": "Unemployment",
+        "target_definition": "総数・男女計の失業率、季節調整値、％。年齢範囲は元系列の定義を記載"
+      },
+      {
+        "analysis_group": "消費者物価",
+        "regions": [
+          "EA21"
+        ],
+        "registry_id": "EU-PRI-01",
+        "release_type": "Flash estimate inflation euro area",
+        "target_definition": "HICP総合の前年比、％、速報値"
+      },
+      {
+        "analysis_group": "産業・商業・サービス",
+        "regions": [
+          "EU27_2020",
+          "EA21"
+        ],
+        "registry_id": "EU-PRI-02",
+        "release_type": "Industrial producer prices, domestic market",
+        "target_definition": "国内生産者物価・鉱工業総合の前月比、％、非季節調整値"
+      },
+      {
+        "analysis_group": "産業・商業・サービス",
+        "regions": [
+          "EU27_2020",
+          "EA21"
+        ],
+        "registry_id": "EU-PRO-01",
+        "release_type": "Industrial production",
+        "target_definition": "鉱工業生産B–Dの前月比、％、季節・暦調整値"
+      },
+      {
+        "analysis_group": "産業・商業・サービス",
+        "regions": [
+          "EU27_2020",
+          "EA21"
+        ],
+        "registry_id": "EU-PRO-02",
+        "release_type": "Services production",
+        "target_definition": "サービス生産H–NのうちKを除く範囲の前月比、％、季節・暦調整値"
+      },
+      {
+        "analysis_group": "産業・商業・サービス",
+        "regions": [
+          "EU27_2020",
+          "EA21"
+        ],
+        "registry_id": "EU-PRO-03",
+        "release_type": "Production in construction",
+        "target_definition": "建設生産Fの前月比、％、季節・暦調整値"
+      },
+      {
+        "analysis_group": "産業・商業・サービス",
+        "regions": [
+          "EU27_2020",
+          "EA21"
+        ],
+        "registry_id": "EU-DEM-01",
+        "release_type": "Retail trade",
+        "target_definition": "小売販売数量G47の前月比、％、季節・暦調整値"
+      },
+      {
+        "analysis_group": "国際貿易",
+        "regions": [
+          "EU27_2020",
+          "EA21"
+        ],
+        "registry_id": "EU-EXT-01",
+        "release_type": "International trade in goods",
+        "target_definition": "域外財貿易収支、十億ユーロ、非季節調整値"
+      }
+    ]
+  },
+  "config_version": "1.4",
+  "created_on": "2026-10-06",
+  "evaluation": {
+    "model_ranking": "not_planned",
+    "purpose": "prospective_operational_validation",
+    "report": [
+      "counts_with_denominators",
+      "time_differences",
+      "correct_automatic_resolution_and_scoring",
+      "per_submission_scores",
+      "failure_reasons"
+    ],
+    "require_all_models_complete_for_per_model_scoring": false,
+    "required_evidence": [
+      "frozen_QB_and_reconstruction",
+      "dispatch_and_receipt_times",
+      "archived_first_release_sources",
+      "posthoc_check_all_outcomes",
+      "independent_score_recalculation",
+      "failure_and_deviation_records"
+    ],
+    "statistical_inference": "deferred",
+    "time_parameter_sensitivity": "deferred"
+  },
+  "execution": {
+    "changed_or_unverifiable_release_schedule": "skip_and_keep_in_denominator",
+    "cloud": {
+      "artifact_upload_policy": "after_local_durable_write_retry_upload_only",
+      "backup_bucket": null,
+      "backup_interval_hours": 24,
+      "backup_service": "Cloud_Storage",
+      "disk_size_gib": 20,
+      "disk_type": "pd-balanced",
+      "external_ipv4_count": 1,
+      "google_authentication": "attached_service_account",
+      "gpu_count": 0,
+      "machine_type": "e2-small",
+      "memory_gib": 2,
+      "os_family": "Linux",
+      "os_image_version": null,
+      "project_id": null,
+      "provisioning_model": "STANDARD",
+      "region": "us-central1",
+      "secret_service": "Secret_Manager",
+      "sqlite_backup_method": "online_backup_api",
+      "zone": null,
+      "zone_selection_stage": "before_dry_run"
+    },
+    "cloud_hosting": true,
+    "cloud_provisioning_status": "not_started",
+    "deployment": {
+      "copy_virtual_environment": false,
+      "dependency_lock_file": "requirements.lock",
+      "development_host": "Windows",
+      "environment_record_file": "environment.lock.json",
+      "experiment_zip_sha256": null,
+      "final_freeze_after_cloud_adjustment_and_dry_run": true,
+      "git_commit": null,
+      "handoff_format": "ZIP",
+      "handoff_is_final_experiment_freeze": false,
+      "handoff_zip_sha256": null,
+      "python_version": null,
+      "release_record_file": "release_manifest.json",
+      "schema_version": null,
+      "secrets_in_zip": false,
+      "software_version": null
+    },
+    "dry_run_hours": 72,
+    "freeze_deadline_local": "2026-10-19T23:59:59+09:00",
+    "frozen_at_utc": null,
+    "host": "Google_Cloud_Compute_Engine",
+    "integration_status": "not_implemented",
+    "max_retries_on_transient_error": 2,
+    "model_settings_file": "models.lock.json",
+    "monitoring": {
+      "deduplicate_open_incident": true,
+      "delivery_test_passed": false,
+      "first_metric_received": false,
+      "heartbeat_absence_seconds": 900,
+      "heartbeat_interval_seconds": 300,
+      "heartbeat_requires_scheduler_and_store_progress": true,
+      "heartbeat_resource_type": "generic_task",
+      "normal_status_emails": false,
+      "notification_channel": "email",
+      "notify_on": [
+        "job_failure",
+        "missed_dispatch",
+        "automatic_resolution_failure",
+        "heartbeat_absence",
+        "budget_threshold",
+        "backup_failure"
+      ],
+      "recipient": null,
+      "service": "Cloud_Monitoring",
+      "vm_stop_delivery_test_passed": false
+    },
+    "normal_operation": "unattended",
+    "not_ready_by_freeze_deadline": "postpone_and_rebuild_for_new_release_window",
+    "orchestrator": "Python_daemon_with_SQLite",
+    "paid_execution_enabled": false,
+    "preflight_checks": [
+      "day_before_presentation",
+      "immediately_before_presentation"
+    ],
+    "retry_checks": [
+      "before_deadline",
+      "still_unreleased",
+      "within_budget"
+    ],
+    "retry_invalid_normal_response": false,
+    "service_manager": "systemd"
+  },
+  "experiment_id": "pmaf_step1_test",
+  "geography": {
+    "primary": {
+      "country_level_series": false,
+      "provider": "Eurostat",
+      "regions": [
+        "EU27_2020",
+        "EA21"
+      ]
+    },
+    "supplement": {
+      "activation_rule": "disabled_for_operational_study",
+      "decision_stage": "before_qb_freeze",
+      "providers": [
+        "BLS",
+        "BEA",
+        "FRB"
+      ],
+      "region": "US",
+      "release_count_threshold": null,
+      "resolved_enabled": false
+    }
+  },
+  "information": {
+    "cross_model_discussion": false,
+    "external_tools": false,
+    "history_end": "latest_available_month_for_each_series_at_snapshot",
+    "history_observations": 24,
+    "history_vintage": "snapshot_acquired_before_qb_freeze",
+    "imputation": false,
+    "normalization": "sample_standard_deviation",
+    "prompt_language": "en",
+    "require_all_values_finite": true,
+    "require_consecutive_months": true,
+    "require_positive_standard_deviation": true,
+    "same_material_for_all_models": true,
+    "standard_deviation_ddof": 1,
+    "update_during_experiment": false,
+    "web_search": false
+  },
+  "prediction": {
+    "binary_event": "first_published_value > latest_saved_history_value",
+    "binary_tie_outcome": 0,
+    "independent_sessions": true,
+    "point_target": "conditional_mean_of_first_published_value",
+    "replace_failed_primary_with_later_repetition": false,
+    "response_json_key": "value",
+    "threshold_month_and_value_required": true
+  },
+  "question_counts": {
+    "count_status": "expected_before_eligibility_review",
+    "expected_europe_releases": 8,
+    "expected_europe_targets": 15,
+    "expected_primary_requests": 180,
+    "expected_total_questions": 30,
+    "expected_total_requests": 540,
+    "expected_total_targets": 15,
+    "final_target_count": null,
+    "formats": [
+      "point_conditional_mean",
+      "binary_probability"
+    ],
+    "hard_target_quota": null,
+    "ineligible_target_policy": "record_reason_no_automatic_replacement",
+    "planned_model_count": 6,
+    "primary_repetition": 1,
+    "repetitions_per_model_question": 3,
+    "shortfall_policy": "report_counts_and_confirm_plan_before_freeze",
+    "unit": "series_region_reference_month_resolution_vintage"
+  },
+  "resolution": {
+    "corrected_scores": "supplement_only",
+    "failure_denominator": "all_frozen_targets",
+    "hide_model_predictions_during_human_check": true,
+    "human_check_required": true,
+    "human_check_required_within_primary_deadline": false,
+    "human_check_stage": "post_experiment_all_targets",
+    "human_rescue_counts_as_automatic_success": false,
+    "late_results": "supplement_only_after_primary_deadline",
+    "primary_completion_includes": [
+      "source_acquisition",
+      "automatic_resolution",
+      "automatic_scoring"
+    ],
+    "primary_success_requires_correctness_confirmed_by_post_experiment_audit": true,
+    "retain_original_and_correction_timestamps": true,
+    "source_priority": [
+      "prespecified_official_release",
+      "prespecified_official_attached_table"
+    ],
+    "substitute_latest_revised_api_value": false,
+    "vintage": "specified_first_release"
+  },
+  "revised_on": "2026-10-06",
+  "schedule": {
+    "display_timezone": "Asia/Tokyo",
+    "eligibility": "t0 <= T < C < R < R+b <= t1",
+    "forecast_lead_hours": 168,
+    "formulas": {
+      "deadline": "C = T + D",
+      "presentation": "T = R - H",
+      "primary_scoring_deadline": "R + b"
+    },
+    "initial_dispatch_tolerance_seconds": 60,
+    "late_outcome_followup_hours": 168,
+    "operating_end_utc": "2026-11-26T14:59:59Z",
+    "operating_start_utc": "2026-10-19T15:00:00Z",
+    "primary_scoring_allowance_hours": 24,
+    "require_submission_strictly_before_actual_release": true,
+    "response_window_anchor": "scheduled_presentation_time_not_actual_dispatch",
+    "response_window_hours": 2,
+    "time_arithmetic": "elapsed_hours_in_UTC"
+  },
+  "status": "plan_defined_not_frozen",
+  "storage": {
+    "account_is_question_source_of_truth": true,
+    "account_material_paths_relative_to": "account_directory",
+    "account_path_template": "qb/accounts/{question_id}/account.json",
+    "analysis_dir": "analysis",
+    "backups_dir": "backups",
+    "derived_question_exports": [
+      "questions.jsonl",
+      "targets.csv"
+    ],
+    "experiment_root_template": "experiments/{experiment_id}",
+    "formats_share_qb": true,
+    "index_role": "generated_navigation_only",
+    "inputs_dir": "inputs",
+    "late_records_written_to_qb": false,
+    "layout_version": "1.0",
+    "optional_exports_dir": "analysis/exports",
+    "outcomes_dir": "outcomes",
+    "protocol_dir": "protocol",
+    "qb_dir": "qb",
+    "qb_index": "qb/index.csv",
+    "runtime_database": "runtime/jobs.sqlite",
+    "structure_status": "defined_not_implemented",
+    "submissions_dir": "submissions",
+    "target_link_field": "release_target_id"
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PMAF models 0.2.0",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "0.2.0"
+    },
+    "status": {
+      "const": "unverified_template"
+    },
+    "models": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "config_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "provider": {
+            "type": "string",
+            "minLength": 1
+          },
+          "planned_label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "candidate_api_model_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "api_model_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "connection_verified": {
+            "const": false
+          },
+          "enabled": {
+            "const": false
+          },
+          "parameters": {
+            "type": "object"
+          },
+          "max_output_tokens": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "max_cost_jpy_per_request": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "config_id",
+          "provider",
+          "planned_label",
+          "candidate_api_model_id",
+          "api_model_id",
+          "connection_verified",
+          "enabled",
+          "parameters",
+          "max_output_tokens",
+          "max_cost_jpy_per_request"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "status",
+    "models"
+  ]
+}

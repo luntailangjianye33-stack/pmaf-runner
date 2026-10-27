@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "mode", "response", "answer_sha256", "actual_release_utc", "confirmed_not_sent", "decision"],
+  "properties": {
+    "schema_version": {"enum": ["0.3.0", "0.4.0"]},
+    "exchange": {"type": "object"},
+    "mode": {"const": "simulation"},
+    "response": {"type": "object"},
+    "answer_sha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+    "actual_release_utc": {"type": ["string", "null"], "format": "date-time"},
+    "confirmed_not_sent": {"type": "boolean"},
+    "decision": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "value", "reason"],
+      "properties": {
+        "status": {"enum": ["accepted", "invalid", "unsubmitted"]},
+        "value": {"type": ["number", "null"]},
+        "reason": {"type": ["string", "null"]}
+      }
+    }
+  },
+  "allOf": [{"if": {"properties": {"schema_version": {"const": "0.4.0"}}}, "then": {"required": ["exchange"]}, "else": {"not": {"required": ["exchange"]}}}]
+}

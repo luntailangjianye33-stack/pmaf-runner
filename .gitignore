@@ -218,3 +218,21 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv*/
+build/
+dist/
+.env
+.env.*
+*.private.env
+*credentials*.json
+*service-account*.json
+runtime/
+submissions/
+outcomes/
+backups/
+*.sqlite*
+*.log

@@ -1,0 +1,30 @@
+[
+  {
+    "path": "histories/prc_hicp_minr.json",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr?lang=en&sinceTimePeriod=2024-01&freq=M&geo=EA21&unit=RCH_A&coicop18=TOTAL"
+  },
+  {
+    "path": "histories/prc_hicp_fpd.json",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_fpd?lang=en&sinceTimePeriod=2024-01&freq=M&geo=EA21&unit=RCH_A&coicop18=TOTAL&release=FLS"
+  },
+  {
+    "path": "histories/ext_st_easitc.json",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ext_st_easitc?lang=en&sinceTimePeriod=2024-01&freq=M&geo=EA21&partner=EXT_EA21&stk_flow=BAL_RT&indic_et=TRD_VAL&sitc06=TOTAL"
+  },
+  {
+    "path": "histories/ext_st_eu27_2020sitc.json",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ext_st_eu27_2020sitc?lang=en&sinceTimePeriod=2024-01&freq=M&geo=EU27_2020&partner=EXT_EU27_2020&stk_flow=BAL_RT&indic_et=TRD_VAL&sitc06=TOTAL"
+  },
+  {
+    "path": "metadata/euroind_information.html",
+    "url": "https://ec.europa.eu/eurostat/web/euro-indicators/information-data"
+  },
+  {
+    "path": "metadata/copyright_correct.html",
+    "url": "https://ec.europa.eu/eurostat/about-us/policies/copyright-and-free-re-use-of-data"
+  },
+  {
+    "path": "releases/trade_20260915.html",
+    "url": "https://ec.europa.eu/eurostat/en/web/products-euro-indicators/w/6-15092026-ap"
+  }
+]

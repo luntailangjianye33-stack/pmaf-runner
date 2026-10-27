@@ -1,0 +1,255 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "account_version": {
+      "const": "0.1.0",
+      "type": "string"
+    },
+    "analysis_group": {
+      "type": "string"
+    },
+    "bank_id": {
+      "type": "string"
+    },
+    "calendar_package_id": {
+      "type": [
+        "string",
+        "integer"
+      ]
+    },
+    "dataset": {
+      "type": "string"
+    },
+    "eligibility_status": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "UNVERIFIED"
+      ],
+      "type": "string"
+    },
+    "execution_gate": {
+      "properties": {
+        "enabled": {
+          "const": false
+        },
+        "required": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "enabled",
+        "reason",
+        "required"
+      ],
+      "type": "object"
+    },
+    "forecast_format": {
+      "enum": [
+        "point_conditional_mean",
+        "binary_probability"
+      ],
+      "type": "string"
+    },
+    "geography_label": {
+      "type": "string"
+    },
+    "global_rules": {
+      "type": "string"
+    },
+    "historical_reference": {
+      "type": "object"
+    },
+    "indicator_label_ja": {
+      "type": "string"
+    },
+    "input_provenance": {
+      "type": "object"
+    },
+    "local_rules": {
+      "type": "string"
+    },
+    "materials": {
+      "type": "array"
+    },
+    "normalization": {
+      "properties": {
+        "ddof": {
+          "const": 1
+        },
+        "n": {
+          "const": 24
+        },
+        "scale_s": {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "scale_s",
+        "ddof",
+        "n",
+        "method",
+        "unit",
+        "source"
+      ],
+      "type": "object"
+    },
+    "phase": {
+      "const": "prototype_not_frozen",
+      "type": "string"
+    },
+    "question_en": {
+      "type": "string"
+    },
+    "question_id": {
+      "type": "string"
+    },
+    "question_ja": {
+      "type": "string"
+    },
+    "reference_month": {
+      "pattern": "^20\\d{2}-(0[1-9]|1[0-2])$",
+      "type": "string"
+    },
+    "registry_id": {
+      "type": "string"
+    },
+    "release_target_id": {
+      "type": "string"
+    },
+    "resolution": {
+      "properties": {
+        "fallback_to_latest_api": {
+          "const": false
+        }
+      },
+      "required": [
+        "vintage",
+        "kind",
+        "entrypoint",
+        "unit",
+        "fallback_to_latest_api",
+        "historical_fixture_evidence"
+      ],
+      "type": "object"
+    },
+    "response_contract": {
+      "properties": {
+        "field": {
+          "const": "value"
+        },
+        "maximum": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "minimum": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "type": {
+          "const": "finite_number"
+        }
+      },
+      "required": [
+        "field",
+        "type",
+        "unit",
+        "minimum",
+        "maximum",
+        "target_functional"
+      ],
+      "type": "object"
+    },
+    "scoring": {
+      "type": "object"
+    },
+    "series_key": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "minProperties": 2,
+      "type": "object"
+    },
+    "series_labels": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "minProperties": 2,
+      "type": "object"
+    },
+    "time": {
+      "properties": {
+        "D_hours": {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "H_hours": {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "b_hours": {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "scheduled_release_local",
+        "scheduled_release_utc",
+        "presentation_utc",
+        "submission_deadline_utc",
+        "resolution_deadline_utc",
+        "H_hours",
+        "D_hours",
+        "b_hours"
+      ],
+      "type": "object"
+    },
+    "unit": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "question_id",
+    "account_version",
+    "bank_id",
+    "phase",
+    "release_target_id",
+    "calendar_package_id",
+    "registry_id",
+    "forecast_format",
+    "dataset",
+    "series_key",
+    "series_labels",
+    "geography_label",
+    "analysis_group",
+    "reference_month",
+    "indicator_label_ja",
+    "unit",
+    "question_ja",
+    "question_en",
+    "time",
+    "historical_reference",
+    "normalization",
+    "response_contract",
+    "materials",
+    "global_rules",
+    "local_rules",
+    "resolution",
+    "scoring",
+    "input_provenance",
+    "eligibility_status",
+    "execution_gate"
+  ],
+  "title": "PMAF paired-format prototype account 0.1.0",
+  "type": "object"
+}

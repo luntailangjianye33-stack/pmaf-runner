@@ -1,0 +1,66 @@
+[
+  {
+    "path": "histories/une_rt_m.json",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?lang=en&geo=EU27_2020&geo=EA21&sinceTimePeriod=2024-01&freq=M&s_adj=SA&age=TOTAL&sex=T&unit=PC_ACT"
+  },
+  {
+    "path": "histories/sts_inpr_m.json",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_inpr_m?lang=en&geo=EU27_2020&geo=EA21&sinceTimePeriod=2024-01&freq=M&indic_bt=PRD&nace_r2=B-D&s_adj=SCA&unit=PCH_PRE"
+  },
+  {
+    "path": "histories/sts_inppd_m.json",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_inppd_m?lang=en&geo=EU27_2020&geo=EA21&sinceTimePeriod=2024-01&freq=M&indic_bt=PRC_PRR_DOM&nace_r2=B-D&s_adj=NSA&unit=PCH_PRE"
+  },
+  {
+    "path": "histories/sts_trtu_m.json",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_trtu_m?lang=en&geo=EU27_2020&geo=EA21&sinceTimePeriod=2024-01&freq=M&indic_bt=VOL_SLS&nace_r2=G47&s_adj=SCA&unit=PCH_PRE"
+  },
+  {
+    "path": "histories/sts_sepr_m.json",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_sepr_m?lang=en&geo=EU27_2020&geo=EA21&sinceTimePeriod=2024-01&freq=M&indic_bt=PRD&nace_r2=H-N_X_K&s_adj=SCA&unit=PCH_PRE"
+  },
+  {
+    "path": "histories/sts_copr_m.json",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_copr_m?lang=en&geo=EU27_2020&geo=EA21&sinceTimePeriod=2024-01&freq=M&indic_bt=PRD&nace_r2=F&s_adj=SCA&unit=PCH_PRE"
+  },
+  {
+    "path": "calendars/events.json",
+    "url": "https://ec.europa.eu/eurostat/o/calendars/eventsJson?start=2026-10-27T00%3A00%3A00%2B01%3A00&end=2026-11-26T00%3A00%3A00%2B01%3A00&theme=0&category=0&keywords=&isEuroindicator=true&authorInclude=&authorExclude="
+  },
+  {
+    "path": "metadata/calendar.html",
+    "url": "https://ec.europa.eu/eurostat/news/release-calendar"
+  },
+  {
+    "path": "metadata/calendar_notice.html",
+    "url": "https://ec.europa.eu/eurostat/web/products-eurostat-news/w/wdn-20260105-1"
+  },
+  {
+    "path": "metadata/hicp_database.html",
+    "url": "https://ec.europa.eu/eurostat/web/hicp/database"
+  },
+  {
+    "path": "metadata/euroind_esms.html",
+    "url": "https://ec.europa.eu/eurostat/cache/metadata/en/euroind_esms.htm"
+  },
+  {
+    "path": "metadata/une_rt_m_esms.html",
+    "url": "https://ec.europa.eu/eurostat/cache/metadata/en/une_rt_m_esms.htm"
+  },
+  {
+    "path": "metadata/sts_esms.html",
+    "url": "https://ec.europa.eu/eurostat/cache/metadata/en/sts_esms.htm"
+  },
+  {
+    "path": "metadata/prc_hicp_esms.html",
+    "url": "https://ec.europa.eu/eurostat/cache/metadata/en/prc_hicp_esms.htm"
+  },
+  {
+    "path": "metadata/ext_go_agg_esms.html",
+    "url": "https://ec.europa.eu/eurostat/cache/metadata/en/ext_go_agg_esms.htm"
+  },
+  {
+    "path": "metadata/reuse.html",
+    "url": "https://ec.europa.eu/eurostat/about-us/policies/copyright"
+  }
+]

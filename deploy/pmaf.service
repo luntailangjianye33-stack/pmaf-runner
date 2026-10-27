@@ -1,0 +1,35 @@
+[Unit]
+Description=PMAF experimental scheduler (simulation only, 0.7.0)
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=3
+
+[Service]
+Type=exec
+User=pmaf
+Group=pmaf
+WorkingDirectory=/var/lib/pmaf
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=TZ=UTC
+ExecStartPre=/opt/pmaf/0.7.0/venv/bin/python -m pmaf.cli check --experiment /var/lib/pmaf/experiment
+ExecStart=/opt/pmaf/0.7.0/venv/bin/python -m pmaf.cli start --experiment /var/lib/pmaf/experiment
+Restart=on-failure
+RestartSec=15
+KillSignal=SIGTERM
+TimeoutStopSec=180
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/pmaf
+ReadOnlyPaths=/var/lib/pmaf/experiment/qb /var/lib/pmaf/experiment/protocol
+CapabilityBoundingSet=
+LimitCORE=0
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

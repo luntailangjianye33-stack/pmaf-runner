@@ -1,0 +1,12 @@
+{
+  "schema_version": "0.1.0",
+  "project": "your-project-id",
+  "bucket": "your-private-backup-bucket",
+  "prefix": "pmaf-step7/backups",
+  "monitor_id": "pmaf-step7",
+  "state_dir": "/var/lib/pmaf/operations-step7",
+  "backup_dir": "/var/lib/pmaf/backups-step7",
+  "backup_seconds": 3600,
+  "heartbeat_max_age_seconds": 600,
+  "backup_max_age_seconds": 7200
+}

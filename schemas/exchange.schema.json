@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema_version", "transport", "provider", "api_model_id", "endpoint", "wire_request", "wire_request_sha256", "http_status", "response_model", "finish_reason", "error_code"],
+  "properties": {
+    "schema_version": {"const": "0.4.0"},
+    "transport": {"const": "mock"},
+    "provider": {"enum": ["OpenAI", "Anthropic", "Google", "DeepSeek", "Alibaba Cloud"]},
+    "api_model_id": {"type": "string", "minLength": 1},
+    "endpoint": {"type": "string", "format": "uri"},
+    "wire_request": {"type": "object"},
+    "wire_request_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "http_status": {"type": ["integer", "null"], "minimum": 100, "maximum": 599},
+    "response_model": {"type": ["string", "null"]},
+    "finish_reason": {"type": ["string", "null"]},
+    "error_code": {"enum": [null, "http_error", "incomplete_or_refused", "empty_answer", "invalid_provider_response", "delivery_uncertain", "response_too_large", "mock_not_sent"]}
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "bank_id": "PMAF_EU_AUTUMN_2026_PROTOTYPE_v0.1",
+  "files": [
+    {
+      "bytes": 7398,
+      "path": "accounts/ext_st_easitc__EA21__2026-09__first_release__above_anchor/account.json",
+      "sha256": "9138395e6f373d132a2cb32b687e44f93cc91b16f14eeb60c6571bfc65d58250"
+    },
+    {
+      "bytes": 426,
+      "path": "accounts/ext_st_easitc__EA21__2026-09__first_release__above_anchor/data/history.csv",
+      "sha256": "456321b437d98e960f74f08dfc8c9c111cd95285057c9207c986d9d56b119700"
+    },
+    {
+      "bytes": 520,
+      "path": "accounts/ext_st_easitc__EA21__2026-09__first_release__above_anchor/local_rules.md",
+      "sha256": "849e9974196a81f94c699992e46b117794a00c187b3bd6ac0493d32315f82a72"
+    },
+    {
+      "bytes": 905,
+      "path": "accounts/ext_st_easitc__EA21__2026-09__first_release__above_anchor/materials.md",
+      "sha256": "baa3d8f6a6409ef7f2efa0bfcb1a33a0638801309f721ab4b172aa7c66b20f76"
+    },
+    {
+      "bytes": 906,
+      "path": "accounts/ext_st_easitc__EA21__2026-09__first_release__above_anchor/question.md",
+      "sha256": "2b67264611fff0d0e8e3fcd57d1022b10c4c7b05a67f58e225bd863169d9450c"
+    },
+    {
+      "bytes": 7323,
+      "path": "accounts/ext_st_easitc__EA21__2026-09__first_release__conditional_mean/account.json",
+      "sha256": "d33177fbf688363d9e610512c73c79d00090d9e15786ecda6ca722633749a022"
+    },
+    {
+      "bytes": 426,
+      "path": "accounts/ext_st_easitc__EA21__2026-09__first_release__conditional_mean/data/history.csv",
+      "sha256": "456321b437d98e960f74f08dfc8c9c111cd95285057c9207c986d9d56b119700"
+    },
+    {
+      "bytes": 492,
+      "path": "accounts/ext_st_easitc__EA21__2026-09__first_release__conditional_mean/local_rules.md",
+      "sha256": "bbbb29c5632026f00b9fba0d555b9b0d67644f015359d097e18dd77645061511"
+    },
+    {
+      "bytes": 905,
+      "path": "accounts/ext_st_easitc__EA21__2026-09__first_release__conditional_mean/materials.md",
+      "sha256": "baa3d8f6a6409ef7f2efa0bfcb1a33a0638801309f721ab4b172aa7c66b20f76"
+    },
+    {
+      "bytes": 870,
+      "path": "accounts/ext_st_easitc__EA21__2026-09__first_release__conditional_mean/question.md",
+      "sha256": "019ccd836ff08928634bcbba138a1fb08f7341f1eb167b89361e82920b9b0eb1"
+    },
+    {
+      "bytes": 4895,
+      "path": "global/account.schema.json",
+      "sha256": "8badbc9c0396c1edb75eedfa1c2abb100ec046a30b2398643f694425968feae2"
+    },
+    {
+      "bytes": 2629,
+      "path": "global/global_rules.md",
+      "sha256": "e4ec536120b89898b995499a3b5488ed8a46f931f3ba0984af68f97ba8d55d5b"
+    }
+  ],
+  "scope": "all QB files except manifest.json; raw inputs and code have separate inventories",
+  "status": "prototype_not_frozen"
+}

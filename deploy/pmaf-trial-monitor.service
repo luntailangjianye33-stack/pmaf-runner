@@ -1,0 +1,16 @@
+[Unit]
+Description=PMAF offline trial health publisher
+After=network-online.target
+[Service]
+Type=oneshot
+User=pmaf
+Group=pmaf
+ExecStart=/opt/pmaf/0.8.0/venv/bin/python /opt/pmaf/trial-monitor/trial_monitor.py --root /var/lib/pmaf/trial-20261023/runs --project project-5d2e0db0-3726-4fe1-b9e --state-dir /var/lib/pmaf/trial-monitor
+TimeoutStartSec=90
+StateDirectory=pmaf/trial-monitor
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+CapabilityBoundingSet=
+LimitCORE=0

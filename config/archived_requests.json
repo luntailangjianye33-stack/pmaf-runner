@@ -1,0 +1,234 @@
+[
+  {
+    "path": "calendars/events.json",
+    "url": "https://ec.europa.eu/eurostat/o/calendars/eventsJson?start=2026-10-27T00%3A00%3A00%2B01%3A00&end=2026-11-26T00%3A00%3A00%2B01%3A00&theme=0&category=0&keywords=&isEuroindicator=true&authorInclude=&authorExclude="
+  },
+  {
+    "path": "calendars/past_events.json",
+    "url": "https://ec.europa.eu/eurostat/o/calendars/eventsJson?start=2026-08-01T00%3A00%3A00%2B02%3A00&end=2026-10-06T00%3A00%3A00%2B02%3A00&theme=0&category=0&keywords=&isEuroindicator=true&authorInclude=&authorExclude="
+  },
+  {
+    "path": "discovery/ext_st_easitc.json",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ext_st_easitc?lang=en&lastTimePeriod=1"
+  },
+  {
+    "path": "discovery/ext_st_eu27_2020sitc.json",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ext_st_eu27_2020sitc?lang=en&lastTimePeriod=1"
+  },
+  {
+    "path": "discovery/prc_hicp_fp.json",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_fp?lang=en&lastTimePeriod=1"
+  },
+  {
+    "path": "discovery/prc_hicp_minr.json",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr?lang=en&lastTimePeriod=1"
+  },
+  {
+    "path": "histories/ext_st_easitc.json",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ext_st_easitc?lang=en&sinceTimePeriod=2024-01&freq=M&geo=EA21&partner=EXT_EA21&stk_flow=BAL_RT&indic_et=TRD_VAL&sitc06=TOTAL"
+  },
+  {
+    "path": "histories/ext_st_eu27_2020sitc.json",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ext_st_eu27_2020sitc?lang=en&sinceTimePeriod=2024-01&freq=M&geo=EU27_2020&partner=EXT_EU27_2020&stk_flow=BAL_RT&indic_et=TRD_VAL&sitc06=TOTAL"
+  },
+  {
+    "path": "histories/prc_hicp_fpd.json",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_fpd?lang=en&sinceTimePeriod=2024-01&freq=M&geo=EA21&unit=RCH_A&coicop18=TOTAL&release=FLS"
+  },
+  {
+    "path": "histories/prc_hicp_minr.json",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr?lang=en&sinceTimePeriod=2024-01&freq=M&geo=EA21&unit=RCH_A&coicop18=TOTAL"
+  },
+  {
+    "path": "histories/sts_copr_m.json",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_copr_m?lang=en&geo=EU27_2020&geo=EA21&sinceTimePeriod=2024-01&freq=M&indic_bt=PRD&nace_r2=F&s_adj=SCA&unit=PCH_PRE"
+  },
+  {
+    "path": "histories/sts_inppd_m.json",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_inppd_m?lang=en&geo=EU27_2020&geo=EA21&sinceTimePeriod=2024-01&freq=M&indic_bt=PRC_PRR_DOM&nace_r2=B-D&s_adj=NSA&unit=PCH_PRE"
+  },
+  {
+    "path": "histories/sts_inpr_m.json",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_inpr_m?lang=en&geo=EU27_2020&geo=EA21&sinceTimePeriod=2024-01&freq=M&indic_bt=PRD&nace_r2=B-D&s_adj=SCA&unit=PCH_PRE"
+  },
+  {
+    "path": "histories/sts_sepr_m.json",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_sepr_m?lang=en&geo=EU27_2020&geo=EA21&sinceTimePeriod=2024-01&freq=M&indic_bt=PRD&nace_r2=H-N_X_K&s_adj=SCA&unit=PCH_PRE"
+  },
+  {
+    "path": "histories/sts_trtu_m.json",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_trtu_m?lang=en&geo=EU27_2020&geo=EA21&sinceTimePeriod=2024-01&freq=M&indic_bt=VOL_SLS&nace_r2=G47&s_adj=SCA&unit=PCH_PRE"
+  },
+  {
+    "path": "histories/une_rt_m.json",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?lang=en&geo=EU27_2020&geo=EA21&sinceTimePeriod=2024-01&freq=M&s_adj=SA&age=TOTAL&sex=T&unit=PC_ACT"
+  },
+  {
+    "path": "metadata/calendar.html",
+    "url": "https://ec.europa.eu/eurostat/news/release-calendar"
+  },
+  {
+    "path": "metadata/calendar_notice.html",
+    "url": "https://ec.europa.eu/eurostat/web/products-eurostat-news/w/wdn-20260105-1"
+  },
+  {
+    "path": "metadata/copyright.html",
+    "url": "https://ec.europa.eu/eurostat/about-us/policies/copyright"
+  },
+  {
+    "path": "metadata/copyright_correct.html",
+    "url": "https://ec.europa.eu/eurostat/about-us/policies/copyright-and-free-re-use-of-data"
+  },
+  {
+    "path": "metadata/copyright_notice.html",
+    "url": "https://ec.europa.eu/eurostat/help/copyright-notice"
+  },
+  {
+    "path": "metadata/copyright_notice_retry.html",
+    "url": "https://ec.europa.eu/eurostat/help/copyright-notice"
+  },
+  {
+    "path": "metadata/euroind_esms.html",
+    "url": "https://ec.europa.eu/eurostat/cache/metadata/en/euroind_esms.htm"
+  },
+  {
+    "path": "metadata/euroind_information.html",
+    "url": "https://ec.europa.eu/eurostat/web/euro-indicators/information-data"
+  },
+  {
+    "path": "metadata/ext_go_agg_esms.html",
+    "url": "https://ec.europa.eu/eurostat/cache/metadata/en/ext_go_agg_esms.htm"
+  },
+  {
+    "path": "metadata/hicp_database.html",
+    "url": "https://ec.europa.eu/eurostat/web/hicp/database"
+  },
+  {
+    "path": "metadata/impartiality.html",
+    "url": "https://ec.europa.eu/eurostat/web/main/about-us/impartiality-protocol"
+  },
+  {
+    "path": "metadata/prc_hicp_esms.html",
+    "url": "https://ec.europa.eu/eurostat/cache/metadata/en/prc_hicp_esms.htm"
+  },
+  {
+    "path": "metadata/reuse.html",
+    "url": "https://ec.europa.eu/eurostat/about-us/policies/copyright"
+  },
+  {
+    "path": "metadata/sts_esms.html",
+    "url": "https://ec.europa.eu/eurostat/cache/metadata/en/sts_esms.htm"
+  },
+  {
+    "path": "metadata/une_rt_m_esms.html",
+    "url": "https://ec.europa.eu/eurostat/cache/metadata/en/une_rt_m_esms.htm"
+  },
+  {
+    "path": "releases/2-01092026-ap.html",
+    "url": "https://ec.europa.eu/eurostat/web/products-euro-indicators/w/2-01092026-ap"
+  },
+  {
+    "path": "releases/2-02102026-ap.html",
+    "url": "https://ec.europa.eu/eurostat/web/products-euro-indicators/w/2-02102026-ap"
+  },
+  {
+    "path": "releases/3-01092026-ap.html",
+    "url": "https://ec.europa.eu/eurostat/web/products-euro-indicators/w/3-01092026-ap"
+  },
+  {
+    "path": "releases/3-01092026-ap_public.html",
+    "url": "https://ec.europa.eu/eurostat/en/web/products-euro-indicators/w/3-01092026-ap"
+  },
+  {
+    "path": "releases/3-01092026-ap_resolved.html",
+    "url": "https://ec.europa.eu/eurostat/web/products-euro-indicators/w/3-01092026-bp"
+  },
+  {
+    "path": "releases/3-01092026-ap_retry.html",
+    "url": "https://ec.europa.eu/eurostat/web/products-euro-indicators/w/3-01092026-ap"
+  },
+  {
+    "path": "releases/3-01102026-ap.html",
+    "url": "https://ec.europa.eu/eurostat/web/products-euro-indicators/w/3-01102026-ap"
+  },
+  {
+    "path": "releases/4-03092026-ap.html",
+    "url": "https://ec.europa.eu/eurostat/web/products-euro-indicators/w/4-03092026-ap"
+  },
+  {
+    "path": "releases/4-04092026-ap.html",
+    "url": "https://ec.europa.eu/eurostat/web/products-euro-indicators/w/4-04092026-ap"
+  },
+  {
+    "path": "releases/4-05102026-ap.html",
+    "url": "https://ec.europa.eu/eurostat/web/products-euro-indicators/w/4-05102026-ap"
+  },
+  {
+    "path": "releases/4-06082026-ap.html",
+    "url": "https://ec.europa.eu/eurostat/web/products-euro-indicators/w/4-06082026-ap"
+  },
+  {
+    "path": "releases/4-07082026-ap.html",
+    "url": "https://ec.europa.eu/eurostat/web/products-euro-indicators/w/4-07082026-ap"
+  },
+  {
+    "path": "releases/4-07092026-ap.html",
+    "url": "https://ec.europa.eu/eurostat/web/products-euro-indicators/w/4-07092026-ap"
+  },
+  {
+    "path": "releases/4-07092026-ap_resolved.html",
+    "url": "https://ec.europa.eu/eurostat/web/products-euro-indicators/w/4-07092026-bp"
+  },
+  {
+    "path": "releases/4-07092026-ap_retry.html",
+    "url": "https://ec.europa.eu/eurostat/web/products-euro-indicators/w/4-07092026-ap"
+  },
+  {
+    "path": "releases/4-13082026-ap.html",
+    "url": "https://ec.europa.eu/eurostat/web/products-euro-indicators/w/4-13082026-ap"
+  },
+  {
+    "path": "releases/4-13082026-ap_retry.html",
+    "url": "https://ec.europa.eu/eurostat/web/products-euro-indicators/w/4-13082026-ap"
+  },
+  {
+    "path": "releases/4-16092026-ap.html",
+    "url": "https://ec.europa.eu/eurostat/web/products-euro-indicators/w/4-16092026-ap"
+  },
+  {
+    "path": "releases/4-16092026-ap_retry.html",
+    "url": "https://ec.europa.eu/eurostat/web/products-euro-indicators/w/4-16092026-ap"
+  },
+  {
+    "path": "releases/4-18092026-ap.html",
+    "url": "https://ec.europa.eu/eurostat/web/products-euro-indicators/w/4-18092026-ap"
+  },
+  {
+    "path": "releases/4-20082026-ap.html",
+    "url": "https://ec.europa.eu/eurostat/web/products-euro-indicators/w/4-20082026-ap"
+  },
+  {
+    "path": "releases/4-20082026-ap_retry.html",
+    "url": "https://ec.europa.eu/eurostat/web/products-euro-indicators/w/4-20082026-ap"
+  },
+  {
+    "path": "releases/6-14082026-ap.html",
+    "url": "https://ec.europa.eu/eurostat/web/products-euro-indicators/w/6-14082026-ap"
+  },
+  {
+    "path": "releases/6-14082026-ap_resolved.html",
+    "url": "https://ec.europa.eu/eurostat/web/products-euro-indicators/w/6-14082026-bp"
+  },
+  {
+    "path": "releases/6-14082026-ap_retry.html",
+    "url": "https://ec.europa.eu/eurostat/web/products-euro-indicators/w/6-14082026-ap"
+  },
+  {
+    "path": "releases/6-15092026-ap.html",
+    "url": "https://ec.europa.eu/eurostat/web/products-euro-indicators/w/6-15092026-ap"
+  },
+  {
+    "path": "releases/trade_20260915.html",
+    "url": "https://ec.europa.eu/eurostat/en/web/products-euro-indicators/w/6-15092026-ap"
+  }
+]

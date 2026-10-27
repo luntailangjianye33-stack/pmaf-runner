@@ -1,0 +1,272 @@
+[
+  {
+    "analysis_group": "労働市場",
+    "calendar_dataset_aliases": [
+      "une_rt_m"
+    ],
+    "calendar_title": "Unemployment",
+    "dataset": "une_rt_m",
+    "filters": {
+      "age": "TOTAL",
+      "freq": "M",
+      "s_adj": "SA",
+      "sex": "T",
+      "unit": "PC_ACT"
+    },
+    "history_file": "histories/une_rt_m.json",
+    "input_multiplier": 1,
+    "label_en": "seasonally adjusted total unemployment rate (ages 15–74, both sexes)",
+    "label_ja": "総数・男女計の失業率、季節調整値、％。年齢範囲は元系列の定義を記載",
+    "maximum": 100,
+    "metadata_file": "metadata/une_rt_m_esms.html",
+    "minimum": 0,
+    "regions": [
+      "EU27_2020",
+      "EA21"
+    ],
+    "registry_id": "EU-LAB-01",
+    "resolution_kind": "unemployment",
+    "resolution_vintage": "first_release",
+    "unit": "percent"
+  },
+  {
+    "analysis_group": "産業・商業・サービス",
+    "calendar_dataset_aliases": [
+      "sts_inpr_m"
+    ],
+    "calendar_title": "Industrial production",
+    "dataset": "sts_inpr_m",
+    "filters": {
+      "freq": "M",
+      "indic_bt": "PRD",
+      "nace_r2": "B-D",
+      "s_adj": "SCA",
+      "unit": "PCH_PRE"
+    },
+    "history_file": "histories/sts_inpr_m.json",
+    "input_multiplier": 1,
+    "label_en": "month-on-month change in industrial production (NACE B–D, seasonally and calendar adjusted)",
+    "label_ja": "鉱工業生産B–Dの前月比、％、季節・暦調整値",
+    "maximum": null,
+    "metadata_file": "metadata/sts_esms.html",
+    "minimum": -100,
+    "regions": [
+      "EU27_2020",
+      "EA21"
+    ],
+    "registry_id": "EU-PRO-01",
+    "resolution_kind": "sts_monthly",
+    "resolution_vintage": "first_release",
+    "unit": "percent"
+  },
+  {
+    "analysis_group": "産業・商業・サービス",
+    "calendar_dataset_aliases": [
+      "sts_inppd_m"
+    ],
+    "calendar_title": "Industrial producer prices, domestic market",
+    "dataset": "sts_inppd_m",
+    "filters": {
+      "freq": "M",
+      "indic_bt": "PRC_PRR_DOM",
+      "nace_r2": "B-D",
+      "s_adj": "NSA",
+      "unit": "PCH_PRE"
+    },
+    "history_file": "histories/sts_inppd_m.json",
+    "input_multiplier": 1,
+    "label_en": "month-on-month change in domestic industrial producer prices (NACE B–D, unadjusted)",
+    "label_ja": "国内生産者物価・鉱工業総合の前月比、％、非季節調整値",
+    "maximum": null,
+    "metadata_file": "metadata/sts_esms.html",
+    "minimum": -100,
+    "regions": [
+      "EU27_2020",
+      "EA21"
+    ],
+    "registry_id": "EU-PRI-02",
+    "resolution_kind": "sts_monthly",
+    "resolution_vintage": "first_release",
+    "unit": "percent"
+  },
+  {
+    "analysis_group": "産業・商業・サービス",
+    "calendar_dataset_aliases": [
+      "sts_trtu_m"
+    ],
+    "calendar_title": "Retail trade",
+    "dataset": "sts_trtu_m",
+    "filters": {
+      "freq": "M",
+      "indic_bt": "VOL_SLS",
+      "nace_r2": "G47",
+      "s_adj": "SCA",
+      "unit": "PCH_PRE"
+    },
+    "history_file": "histories/sts_trtu_m.json",
+    "input_multiplier": 1,
+    "label_en": "month-on-month change in retail sales volume (NACE G47, seasonally and calendar adjusted)",
+    "label_ja": "小売販売数量G47の前月比、％、季節・暦調整値",
+    "maximum": null,
+    "metadata_file": "metadata/sts_esms.html",
+    "minimum": -100,
+    "regions": [
+      "EU27_2020",
+      "EA21"
+    ],
+    "registry_id": "EU-DEM-01",
+    "resolution_kind": "sts_monthly",
+    "resolution_vintage": "first_release",
+    "unit": "percent"
+  },
+  {
+    "analysis_group": "産業・商業・サービス",
+    "calendar_dataset_aliases": [
+      "sts_sepr_m"
+    ],
+    "calendar_title": "Services production",
+    "dataset": "sts_sepr_m",
+    "filters": {
+      "freq": "M",
+      "indic_bt": "PRD",
+      "nace_r2": "H-N_X_K",
+      "s_adj": "SCA",
+      "unit": "PCH_PRE"
+    },
+    "history_file": "histories/sts_sepr_m.json",
+    "input_multiplier": 1,
+    "label_en": "month-on-month change in services production (NACE H–N excluding K, seasonally and calendar adjusted)",
+    "label_ja": "サービス生産H–NのうちKを除く範囲の前月比、％、季節・暦調整値",
+    "maximum": null,
+    "metadata_file": "metadata/sts_esms.html",
+    "minimum": -100,
+    "regions": [
+      "EU27_2020",
+      "EA21"
+    ],
+    "registry_id": "EU-PRO-02",
+    "resolution_kind": "sts_monthly",
+    "resolution_vintage": "first_release",
+    "unit": "percent"
+  },
+  {
+    "analysis_group": "産業・商業・サービス",
+    "calendar_dataset_aliases": [
+      "sts_copr_m"
+    ],
+    "calendar_title": "Production in construction",
+    "dataset": "sts_copr_m",
+    "filters": {
+      "freq": "M",
+      "indic_bt": "PRD",
+      "nace_r2": "F",
+      "s_adj": "SCA",
+      "unit": "PCH_PRE"
+    },
+    "history_file": "histories/sts_copr_m.json",
+    "input_multiplier": 1,
+    "label_en": "month-on-month change in construction production (NACE F, seasonally and calendar adjusted)",
+    "label_ja": "建設生産Fの前月比、％、季節・暦調整値",
+    "maximum": null,
+    "metadata_file": "metadata/sts_esms.html",
+    "minimum": -100,
+    "regions": [
+      "EU27_2020",
+      "EA21"
+    ],
+    "registry_id": "EU-PRO-03",
+    "resolution_kind": "sts_monthly",
+    "resolution_vintage": "first_release",
+    "unit": "percent"
+  },
+  {
+    "analysis_group": "消費者物価",
+    "calendar_dataset_aliases": [
+      "prc_hicp_fp",
+      "prc_hicp_manr"
+    ],
+    "calendar_title": "Flash estimate inflation euro area",
+    "dataset": "prc_hicp_minr",
+    "filters": {
+      "coicop18": "TOTAL",
+      "freq": "M",
+      "unit": "RCH_A"
+    },
+    "history_file": "histories/prc_hicp_minr.json",
+    "history_note": "Current ECOICOP v2 snapshot, not a 24-month first-flash vintage history. Historical reference is the latest stored value. Current flash vintage dataset prc_hicp_fpd has only 9 nonmissing EA21 observations in this snapshot and is retained for comparison, not spliced into the history.",
+    "input_multiplier": 1,
+    "label_en": "all-items HICP annual rate of change (unadjusted, flash estimate)",
+    "label_ja": "HICP総合の前年比（非季節調整、速報値）",
+    "mapping_evidence": "metadata/prc_hicp_esms.html: ECOICOP version 2 from 2026; discovery/prc_hicp_fp.json ends 2025-12; current prc_hicp_minr dimensions and metadata identify annual rate, TOTAL, EA21.",
+    "maximum": null,
+    "metadata_file": "metadata/prc_hicp_esms.html",
+    "minimum": -100,
+    "regions": [
+      "EA21"
+    ],
+    "registry_id": "EU-PRI-01",
+    "resolution_kind": "hicp_flash",
+    "resolution_vintage": "flash_first_release",
+    "unit": "percent"
+  },
+  {
+    "analysis_group": "国際貿易",
+    "calendar_dataset_aliases": [
+      "ext_st_easitc"
+    ],
+    "calendar_title": "International trade in goods",
+    "dataset": "ext_st_easitc",
+    "filters": {
+      "freq": "M",
+      "indic_et": "TRD_VAL",
+      "partner": "EXT_EA21",
+      "sitc06": "TOTAL",
+      "stk_flow": "BAL_RT"
+    },
+    "history_file": "histories/ext_st_easitc.json",
+    "history_note": "API trade values in million EUR are divided by 1000 without rounding. Outcome uses the published news-release table in billion EUR at its published precision; no inferred unrounded outcome.",
+    "input_multiplier": 0.001,
+    "label_en": "extra-area trade balance in goods (all products, not seasonally adjusted)",
+    "label_ja": "域外財貿易収支（全品目、非季節調整）",
+    "maximum": null,
+    "metadata_file": "metadata/ext_go_agg_esms.html",
+    "minimum": null,
+    "regions": [
+      "EA21"
+    ],
+    "registry_id": "EU-EXT-01",
+    "resolution_kind": "trade",
+    "resolution_vintage": "first_release",
+    "unit": "billion EUR"
+  },
+  {
+    "analysis_group": "国際貿易",
+    "calendar_dataset_aliases": [
+      "ext_st_eu27_2020sitc"
+    ],
+    "calendar_title": "International trade in goods",
+    "dataset": "ext_st_eu27_2020sitc",
+    "filters": {
+      "freq": "M",
+      "indic_et": "TRD_VAL",
+      "partner": "EXT_EU27_2020",
+      "sitc06": "TOTAL",
+      "stk_flow": "BAL_RT"
+    },
+    "history_file": "histories/ext_st_eu27_2020sitc.json",
+    "history_note": "API trade values in million EUR are divided by 1000 without rounding. Outcome uses the published news-release table in billion EUR at its published precision; no inferred unrounded outcome.",
+    "input_multiplier": 0.001,
+    "label_en": "extra-area trade balance in goods (all products, not seasonally adjusted)",
+    "label_ja": "域外財貿易収支（全品目、非季節調整）",
+    "maximum": null,
+    "metadata_file": "metadata/ext_go_agg_esms.html",
+    "minimum": null,
+    "regions": [
+      "EU27_2020"
+    ],
+    "registry_id": "EU-EXT-01",
+    "resolution_kind": "trade",
+    "resolution_vintage": "first_release",
+    "unit": "billion EUR"
+  }
+]

@@ -1,0 +1,255 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PMAF paired-format prototype account 0.1.0",
+  "type": "object",
+  "required": [
+    "question_id",
+    "account_version",
+    "bank_id",
+    "phase",
+    "release_target_id",
+    "calendar_package_id",
+    "registry_id",
+    "forecast_format",
+    "dataset",
+    "series_key",
+    "series_labels",
+    "geography_label",
+    "analysis_group",
+    "reference_month",
+    "indicator_label_ja",
+    "unit",
+    "question_ja",
+    "question_en",
+    "time",
+    "historical_reference",
+    "normalization",
+    "response_contract",
+    "materials",
+    "global_rules",
+    "local_rules",
+    "resolution",
+    "scoring",
+    "input_provenance",
+    "eligibility_status",
+    "execution_gate"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "question_id": {
+      "type": "string"
+    },
+    "account_version": {
+      "type": "string",
+      "const": "0.1.0"
+    },
+    "bank_id": {
+      "type": "string"
+    },
+    "phase": {
+      "type": "string",
+      "const": "prototype_not_frozen"
+    },
+    "release_target_id": {
+      "type": "string"
+    },
+    "calendar_package_id": {
+      "type": [
+        "string",
+        "integer"
+      ]
+    },
+    "registry_id": {
+      "type": "string"
+    },
+    "forecast_format": {
+      "type": "string",
+      "enum": [
+        "point_conditional_mean",
+        "binary_probability"
+      ]
+    },
+    "dataset": {
+      "type": "string"
+    },
+    "series_key": {
+      "type": "object",
+      "minProperties": 2,
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "series_labels": {
+      "type": "object",
+      "minProperties": 2,
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "geography_label": {
+      "type": "string"
+    },
+    "analysis_group": {
+      "type": "string"
+    },
+    "reference_month": {
+      "type": "string",
+      "pattern": "^20\\d{2}-(0[1-9]|1[0-2])$"
+    },
+    "indicator_label_ja": {
+      "type": "string"
+    },
+    "unit": {
+      "type": "string"
+    },
+    "question_ja": {
+      "type": "string"
+    },
+    "question_en": {
+      "type": "string"
+    },
+    "time": {
+      "type": "object",
+      "required": [
+        "scheduled_release_local",
+        "scheduled_release_utc",
+        "presentation_utc",
+        "submission_deadline_utc",
+        "resolution_deadline_utc",
+        "H_hours",
+        "D_hours",
+        "b_hours"
+      ],
+      "properties": {
+        "H_hours": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "D_hours": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "b_hours": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "historical_reference": {
+      "type": "object"
+    },
+    "normalization": {
+      "type": "object",
+      "required": [
+        "scale_s",
+        "ddof",
+        "n",
+        "method",
+        "unit",
+        "source"
+      ],
+      "properties": {
+        "scale_s": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "ddof": {
+          "const": 1
+        },
+        "n": {
+          "const": 24
+        }
+      }
+    },
+    "response_contract": {
+      "type": "object",
+      "required": [
+        "field",
+        "type",
+        "unit",
+        "minimum",
+        "maximum",
+        "target_functional"
+      ],
+      "properties": {
+        "field": {
+          "const": "value"
+        },
+        "type": {
+          "const": "finite_number"
+        },
+        "minimum": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "maximum": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "materials": {
+      "type": "array"
+    },
+    "global_rules": {
+      "type": "string"
+    },
+    "local_rules": {
+      "type": "string"
+    },
+    "resolution": {
+      "type": "object",
+      "required": [
+        "vintage",
+        "kind",
+        "entrypoint",
+        "unit",
+        "fallback_to_latest_api",
+        "historical_fixture_evidence"
+      ],
+      "properties": {
+        "fallback_to_latest_api": {
+          "const": false
+        }
+      }
+    },
+    "scoring": {
+      "type": "object"
+    },
+    "input_provenance": {
+      "type": "object"
+    },
+    "eligibility_status": {
+      "type": "string",
+      "enum": [
+        "PASS",
+        "FAIL",
+        "UNVERIFIED"
+      ]
+    },
+    "execution_gate": {
+      "type": "object",
+      "required": [
+        "enabled",
+        "reason",
+        "required"
+      ],
+      "properties": {
+        "enabled": {
+          "const": false
+        },
+        "required": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

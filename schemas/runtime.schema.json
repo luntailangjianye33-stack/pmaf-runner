@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PMAF runtime 0.2.0",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "0.2.0"
+    },
+    "experiment_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "mode": {
+      "const": "preview"
+    },
+    "paid_execution_enabled": {
+      "const": false
+    },
+    "qb_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "qb_manifest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "models_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "models_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "clock_mode": {
+      "const": "account_schedule"
+    }
+  },
+  "required": [
+    "schema_version",
+    "experiment_id",
+    "mode",
+    "paid_execution_enabled",
+    "qb_path",
+    "qb_manifest_sha256",
+    "models_path",
+    "models_sha256",
+    "clock_mode"
+  ]
+}

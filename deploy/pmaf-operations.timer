@@ -1,0 +1,11 @@
+[Unit]
+Description=Check PMAF health and pending uploads each minute
+
+[Timer]
+OnBootSec=60
+OnUnitInactiveSec=60
+AccuracySec=5
+Unit=pmaf-operations.service
+
+[Install]
+WantedBy=timers.target

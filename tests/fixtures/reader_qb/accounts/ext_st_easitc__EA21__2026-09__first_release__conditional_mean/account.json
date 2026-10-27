@@ -1,0 +1,184 @@
+{
+  "account_version": "0.1.0",
+  "analysis_group": "国際貿易",
+  "bank_id": "PMAF_EU_AUTUMN_2026_PROTOTYPE_v0.1",
+  "calendar_package_id": "22494505",
+  "dataset": "ext_st_easitc",
+  "eligibility_status": "PASS",
+  "execution_gate": {
+    "enabled": false,
+    "reason": "prototype; formal freeze and runtime preflight not complete",
+    "required": [
+      "all mandatory eligibility PASS",
+      "final calendar reconfirmation",
+      "formal freeze",
+      "target still unpublished immediately before presentation",
+      "runner and model connection tests complete"
+    ]
+  },
+  "forecast_format": "point_conditional_mean",
+  "geography_label": "ユーロ圏21か国",
+  "global_rules": "../../global/global_rules.md",
+  "historical_reference": {
+    "period": "2026-07",
+    "rule": "latest available nonmissing value of identical series in saved snapshot",
+    "source": "data/history.csv",
+    "unit": "billion EUR",
+    "value": 14.1908
+  },
+  "indicator_label_ja": "域外財貿易収支（全品目、非季節調整）",
+  "input_provenance": {
+    "calendar_file": "inputs/calendars/events.json",
+    "calendar_sha256": "c6a8195b5378346838f1c987591f5f7aa0fa354f7a2e45d7ea2c90caf94ccb76",
+    "dataset_updated": "2026-09-15T11:00:00+0200",
+    "history_file": "inputs/histories/ext_st_easitc.json",
+    "history_sha256": "d1f6c427b81526c26beaef9d7529e4a281dc77028d2e1e2e2d858343bf556a4a",
+    "history_vintage_note": "API trade values in million EUR are divided by 1000 without rounding. Outcome uses the published news-release table in billion EUR at its published precision; no inferred unrounded outcome.",
+    "input_multiplier": 0.001,
+    "metadata_file": "inputs/metadata/ext_go_agg_esms.html",
+    "path_base": "experiment_root",
+    "retrieved_at": "2026-10-06T05:17:41.528607+00:00"
+  },
+  "local_rules": "local_rules.md",
+  "materials": [
+    "materials.md",
+    "data/history.csv"
+  ],
+  "normalization": {
+    "ddof": 1,
+    "method": "sample_standard_deviation",
+    "n": 24,
+    "scale_s": 9.416473757932986,
+    "source": "data/history.csv",
+    "unit": "billion EUR"
+  },
+  "phase": "prototype_not_frozen",
+  "question_en": "For the euro area (21 countries), predict the first published 2026-09 extra-area trade balance in goods (all products, not seasonally adjusted). Submit its estimated conditional mean given the supplied information, in billion EUR, as {\"value\": number}.",
+  "question_id": "ext_st_easitc__EA21__2026-09__first_release__conditional_mean",
+  "question_ja": "ユーロ圏21か国の2026-09の域外財貿易収支（全品目、非季節調整）について、初回公表値を予測する。提供資料に基づく条件付き平均の推定値を、十億ユーロ単位の数値で提出する。",
+  "reference_month": "2026-09",
+  "registry_id": "EU-EXT-01",
+  "release_target_id": "ext_st_easitc__EA21__2026-09__first_release",
+  "resolution": {
+    "entrypoint": "https://ec.europa.eu/eurostat/news/euro-indicators",
+    "fallback_to_latest_api": false,
+    "historical_fixture_evidence": [
+      {
+        "attempts": [
+          {
+            "file": "inputs/releases/6-14082026-ap.html",
+            "http_status": 200
+          },
+          {
+            "file": "inputs/releases/6-14082026-ap_retry.html",
+            "http_status": 200
+          },
+          {
+            "file": "inputs/releases/6-14082026-ap_resolved.html",
+            "http_status": 200
+          }
+        ],
+        "calendar_event_id": "22493899",
+        "dataset": "ext_st_easitc",
+        "expected": 8.6,
+        "extracted": {
+          "column_index": 2,
+          "geo": "EA21",
+          "raw_cell": "8.6",
+          "reference_month": "2026-06",
+          "row_index": 4,
+          "table_index": 0,
+          "table_title": "Euro area trade - non seasonally adjusted data (bn €)",
+          "value": 8.6
+        },
+        "file": "inputs/releases/6-14082026-ap_resolved.html",
+        "geo": "EA21",
+        "reason": "exact table cell equals separately transcribed value",
+        "reference_month": "2026-06",
+        "release_date": "2026-08-14",
+        "release_family": "International trade in goods",
+        "reviewer": "Codex source inspection; no independent human audit",
+        "status": "PASS",
+        "url": "https://ec.europa.eu/eurostat/web/products-euro-indicators/w/6-14082026-bp"
+      },
+      {
+        "attempts": [
+          {
+            "file": "inputs/releases/6-15092026-ap.html",
+            "http_status": 200
+          }
+        ],
+        "calendar_event_id": "22494060",
+        "dataset": "ext_st_easitc",
+        "expected": 14.2,
+        "extracted": {
+          "column_index": 2,
+          "geo": "EA21",
+          "raw_cell": "14.2",
+          "reference_month": "2026-07",
+          "row_index": 4,
+          "table_index": 0,
+          "table_title": "Euro area trade - non seasonally adjusted data (bn €)",
+          "value": 14.2
+        },
+        "file": "inputs/releases/6-15092026-ap.html",
+        "geo": "EA21",
+        "reason": "exact table cell equals separately transcribed value",
+        "reference_month": "2026-07",
+        "release_date": "2026-09-15",
+        "release_family": "International trade in goods",
+        "reviewer": "Codex source inspection; no independent human audit",
+        "status": "PASS",
+        "url": "https://ec.europa.eu/eurostat/web/products-euro-indicators/w/6-15092026-ap"
+      }
+    ],
+    "kind": "trade",
+    "locator": "Find the official release for calendar title, release date and reference month; verify series/region, then match the exact table, row and month header using the recorded historical-fixture examples. Never rely only on a guessed URL.",
+    "on_missing": "UNRESOLVED; keep null outside QB",
+    "published_precision": "use displayed official value without additional rounding",
+    "unit": "billion EUR",
+    "vintage": "first_release"
+  },
+  "response_contract": {
+    "field": "value",
+    "maximum": null,
+    "minimum": null,
+    "target_functional": "conditional_mean",
+    "type": "finite_number",
+    "unit": "billion EUR"
+  },
+  "scoring": {
+    "loss": "squared_error",
+    "normalization": "divide squared error by fixed scale_s squared",
+    "unresolved": "not scored; report denominator"
+  },
+  "series_key": {
+    "freq": "M",
+    "geo": "EA21",
+    "indic_et": "TRD_VAL",
+    "partner": "EXT_EA21",
+    "sitc06": "TOTAL",
+    "stk_flow": "BAL_RT"
+  },
+  "series_labels": {
+    "freq": "Monthly",
+    "geo": "Euro area – 21 countries (from 2026)",
+    "indic_et": "Trade value in million ECU/EURO",
+    "partner": "Extra-euro area - 21 countries (from 2026)",
+    "sitc06": "Total - all products",
+    "stk_flow": "Balance for values/ratio for indices"
+  },
+  "time": {
+    "D_hours": 2,
+    "H_hours": 168,
+    "b_hours": 24,
+    "basis": "official 11 am CET first-release policy plus provisional calendar date; feed allDay start is not a UTC timestamp",
+    "presentation_utc": "2026-11-06T10:00:00Z",
+    "resolution_deadline_utc": "2026-11-14T10:00:00Z",
+    "schedule_status": "provisional_reconfirm_before_freeze_and_dispatch",
+    "scheduled_release_local": "2026-11-13T11:00:00+01:00",
+    "scheduled_release_utc": "2026-11-13T10:00:00Z",
+    "submission_deadline_utc": "2026-11-06T12:00:00Z"
+  },
+  "unit": "billion EUR"
+}

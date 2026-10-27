@@ -1,0 +1,26 @@
+[Unit]
+Description=PMAF 72-hour offline synthetic trial (32 input previews)
+After=local-fs.target
+
+[Service]
+Type=exec
+User=pmaf
+Group=pmaf
+WorkingDirectory=/opt/pmaf/trial-20261023
+Environment=PYTHONPATH=/opt/pmaf/trial-20261023/src:/opt/pmaf/trial-20261023/tests
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/pmaf/0.8.0/venv/bin/python /opt/pmaf/trial-20261023/scripts/trial_32.py --dataset /var/lib/pmaf/datasets/pmaf_multidomain_32_20261023/dataset --manifest-sha256 e1c54b359c86691085129c08a57bd302e01f6dfd0f5f61fd99cd8d6d52794aa8 --runs-root /var/lib/pmaf/trial-20261023/runs --hours 72 --interval 900
+Restart=no
+RuntimeMaxSec=74h
+TimeoutStopSec=30
+KillMode=control-group
+PrivateNetwork=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/pmaf/trial-20261023
+InaccessiblePaths=/etc/pmaf
+UMask=0077
+StandardOutput=journal
+StandardError=journal

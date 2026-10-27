@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools==80.9.0", "wheel==0.45.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pmaf-qb-prototype"
+version = "0.8.1"
+requires-python = ">=3.12,<3.13"
+dependencies = ["jsonschema==4.25.0", "tzdata==2025.2"]
+
+[tool.setuptools]
+packages = ["pmaf", "pmaf.providers", "pmaf_schemas"]
+package-dir = {pmaf = "src/pmaf", pmaf_schemas = "schemas"}
+
+[tool.setuptools.package-data]
+pmaf_schemas = ["*.json"]

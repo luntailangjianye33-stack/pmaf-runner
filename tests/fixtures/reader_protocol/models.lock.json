@@ -1,0 +1,78 @@
+{
+  "schema_version": "0.2.0",
+  "status": "unverified_template",
+  "models": [
+    {
+      "config_id": "openai-sol",
+      "provider": "OpenAI",
+      "planned_label": "GPT-6.1 Sol",
+      "candidate_api_model_id": "gpt-6.1-sol",
+      "api_model_id": null,
+      "connection_verified": false,
+      "enabled": false,
+      "parameters": {},
+      "max_output_tokens": null,
+      "max_cost_jpy_per_request": null
+    },
+    {
+      "config_id": "anthropic-sonnet",
+      "provider": "Anthropic",
+      "planned_label": "Claude Sonnet 5.5",
+      "candidate_api_model_id": "claude-sonnet-5-5",
+      "api_model_id": null,
+      "connection_verified": false,
+      "enabled": false,
+      "parameters": {},
+      "max_output_tokens": null,
+      "max_cost_jpy_per_request": null
+    },
+    {
+      "config_id": "google-flash",
+      "provider": "Google",
+      "planned_label": "Gemini 3.8 Flash",
+      "candidate_api_model_id": "gemini-3.8-flash",
+      "api_model_id": null,
+      "connection_verified": false,
+      "enabled": false,
+      "parameters": {},
+      "max_output_tokens": null,
+      "max_cost_jpy_per_request": null
+    },
+    {
+      "config_id": "deepseek-flash",
+      "provider": "DeepSeek",
+      "planned_label": "DeepSeek-V4.1-Flash",
+      "candidate_api_model_id": "deepseek-flash",
+      "api_model_id": null,
+      "connection_verified": false,
+      "enabled": false,
+      "parameters": {},
+      "max_output_tokens": null,
+      "max_cost_jpy_per_request": null
+    },
+    {
+      "config_id": "alibaba-qwen",
+      "provider": "Alibaba Cloud",
+      "planned_label": "Qwen3.5-397B-A17B",
+      "candidate_api_model_id": "qwen3.5-397b-a17b",
+      "api_model_id": null,
+      "connection_verified": false,
+      "enabled": false,
+      "parameters": {},
+      "max_output_tokens": null,
+      "max_cost_jpy_per_request": null
+    },
+    {
+      "config_id": "openai-luna",
+      "provider": "OpenAI",
+      "planned_label": "GPT-6 Luna",
+      "candidate_api_model_id": "gpt-6-luna",
+      "api_model_id": null,
+      "connection_verified": false,
+      "enabled": false,
+      "parameters": {},
+      "max_output_tokens": null,
+      "max_cost_jpy_per_request": null
+    }
+  ]
+}
