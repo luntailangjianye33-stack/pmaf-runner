@@ -1,5 +1,10 @@
 # PMAF runner
 
+## Update: 1 November 2026
+
+[Audit supplement and production-start record](docs/operations-20261101/README.md): post-freeze corrections are documented; the frozen dataset is unchanged. Services were confirmed active on 1 November, with the first question opening scheduled for 2 November at 19:00 JST.
+
+
 PMAF builds prospective economic forecasting questions and preserves forecasts, official outcomes, and loss records. Python 3.12 is required.
 
 ## Current execution scope

@@ -1,0 +1,29 @@
+{
+  "at_utc": "2026-10-31T16:18:13.372042+00:00",
+  "action": "user-authorized idempotent production start after audit supplement transfer",
+  "archive_sha256": "dff069c814ab37b9f2e971e9688a1ab8c5fa58beb134aa1fbada0f6bff46a5fc",
+  "destination": "/var/lib/pmaf/research-20261101/operations/audit-supplement-20261101",
+  "files": {
+    "README.md": "b80c61adaf4738ee9038e61a00b0ba540ad34ad79097123b643a3e3aaee65ade",
+    "audit-closure.json": "330c25306de653357c5bd43bb0f3266d2cb6646c57e1a196ee7c149f0e576efd",
+    "regeneration-report.json": "fbd553035204fdc28b9e8fef2bf87b53b5d69f29a35ef5ae0d0980edc433650d",
+    "question-time-classification.json": "dc1d9f5a134ab48261b91148fed11f02b2b8e9dd3dc9d7b970cd0c5cb601f52f",
+    "verify_regeneration.py": "47cee6382c4f09e63b01a5bf203ba1f9f2aab6d9bd0a0b3a82ec702f51c9d6e0",
+    "align_manuscripts.py": "a0d88c21cdf8a64be319f57ff89f813979a19838904bec31018fe473f93b6282",
+    "initial-line-ending-difference.json": "7db77c708b95f32c073ad42446d55e65024a9c3feb0eaf893f9bdcf9bd941816"
+  },
+  "services": {
+    "pmaf-calc.socket": "active",
+    "pmaf-research.service": "active",
+    "pmaf-research-operations.timer": "active"
+  },
+  "health": {
+    "at_utc": "2026-10-31T16:18:13.253103+00:00",
+    "forecast_api_calls": 0,
+    "issues": {}
+  },
+  "dataset_manifest_sha256": "87725b024056773bcd09751d92faeb781e4eefcaea7afe00e288e0809b756d55",
+  "frozen_dataset_modified": false,
+  "first_opening": "2026-11-02T10:00:00+00:00",
+  "audit_status": "RESOLVED_WITH_DISCLOSED_POST_FREEZE_SUPPLEMENTS"
+}
