@@ -15,6 +15,16 @@ PROVIDERS = ["OpenAI", "Anthropic", "Google", "DeepSeek", "Alibaba Cloud"]
 
 
 class Providers(unittest.TestCase):
+    def test_successful_response_accepts_explicit_null_error(self):
+        body = {'error': None, 'status': 'completed', 'model': 'fixture-model',
+                'output': [{'type': 'message', 'content': [{'type': 'output_text', 'text': 'OK'}]}],
+                'usage': {'input_tokens': 24, 'output_tokens': 5}}
+        reply = parse_reply(self.wire(), self.result(body))
+        self.assertIsNone(reply.error)
+        self.assertEqual(reply.answer, 'OK')
+        body['error'] = {'code': 'server_error'}
+        self.assertEqual(parse_reply(self.wire(), self.result(body)).error, 'invalid_provider_response')
+
     def wire(self, provider="OpenAI", **kwargs):
         return build_request(provider, "fixture-model", MESSAGES, 256, kwargs)
 

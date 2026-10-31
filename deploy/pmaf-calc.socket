@@ -1,0 +1,13 @@
+[Unit]
+Description=PMAF isolated calculation socket
+
+[Socket]
+ListenStream=/run/pmaf-calc.sock
+SocketUser=root
+SocketGroup=pmaf
+SocketMode=0660
+Accept=yes
+MaxConnections=4
+
+[Install]
+WantedBy=sockets.target

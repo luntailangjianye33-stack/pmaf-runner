@@ -101,6 +101,8 @@ def build_request(provider, model, messages, max_output_tokens, parameters):
             "stream": False,
             **parameters,
         }
+        if provider == 'Alibaba Cloud':
+            body.update(enable_thinking=True,thinking_budget=max_output_tokens)
     return WireRequest(provider, model, url, body)
 
 
@@ -140,7 +142,7 @@ def parse_reply(wire, response):
         return Reply(response.raw, answer, usage, model, reason, "http_error")
     try:
         data = loads(response.raw)
-        if not isinstance(data, dict) or "error" in data:
+        if not isinstance(data, dict) or data.get("error") is not None:
             raise ValueError("Malformed provider envelope")
         model = data.get("modelVersion" if wire.provider == "Google" else "model")
         if not isinstance(model, str):

@@ -17,7 +17,23 @@ python -m pmaf.baselines --dataset PATH_TO_DATASET --out PATH_OUTSIDE_DATASET/pr
 
 The command verifies every manifest hash, matches question and material identity, and writes a new output file. Existing output is preserved. Records include question IDs, methods, values, material hashes, dataset manifest hash, implementation hash and the actual preparation timestamp. No model API is called.
 
-This is a preparation command, not a scheduler submission adapter. All records carry `prepared_only`, `dispatch_enabled: false`, and `not_submitted`. Preparation does not establish that the input snapshot predates a forecast cutoff. Before production, fix these rules in the experiment protocol, verify source availability at the information cutoff, and register submissions with actual times through the production acceptance process. Keep the running endurance trial and its frozen code unchanged.
+Preparation records carry `prepared_only`, `dispatch_enabled: false`, and `not_submitted`. Preparation does not establish that the input snapshot predates a forecast cutoff. Before production, fix these rules in the experiment protocol and verify source availability at the information cutoff. Keep the endurance trial and its frozen code unchanged.
+
+## Timed local submission
+
+`python -m pmaf.baseline_submission --dataset DATASET --out RUN_DIRECTORY --manifest-sha256 PIN`
+submits these same baseline values using the actual wall clock. Invoke it periodically;
+before opening it waits, after closing it records a missing submission. It checks the
+pinned manifest, formal freeze timestamp, all-question eligibility and time constraints
+before writing receipts. It uses the configured repetition count. The command preserves
+the question's `probability` or `prediction` response key and shares `store.assess` with
+the legacy runner. Output is kept outside the dataset, under `baseline_submissions/`.
+
+Completed receipts are reused on restart. A start without a receipt requires review.
+Records are labelled `local_baseline` and await validation against actual publication
+times. This command is separate from the legacy mock scheduler; production outcome
+joining and deployment of periodic execution remain acceptance tasks. It refuses the
+current HOLD dataset and performs no network forecast call.
 
 `baseline_losses(question, record, outcome_value)` reuses `pmaf.score.losses` for Brier score, squared error and normalized squared error. It computes numerical losses only; publication vintage, eligibility and timing must be checked by the experiment's outcome/submission workflow. No outcomes or scores are fabricated during preparation.
 

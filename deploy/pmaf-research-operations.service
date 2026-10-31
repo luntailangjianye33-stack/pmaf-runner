@@ -1,0 +1,20 @@
+[Unit]
+Description=PMAF official evidence, scoring, backup and health
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=pmaf
+Group=pmaf
+Environment=PYTHONPATH=/opt/pmaf/research-current/runner/src
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/pmaf/research-venv/bin/python -m pmaf.live_operations --config /etc/pmaf/research-runtime.json
+TimeoutStartSec=900
+StateDirectory=pmaf/research-20261101 pmaf/research-backups
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+CapabilityBoundingSet=
+LimitCORE=0

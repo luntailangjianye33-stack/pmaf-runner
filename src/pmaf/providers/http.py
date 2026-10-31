@@ -4,6 +4,7 @@ from dataclasses import dataclass
 import http.client
 import math
 import time
+import uuid
 from urllib.parse import urlsplit
 
 from ..accounts import json_bytes
@@ -31,14 +32,16 @@ class TransportFailure(Exception):
 
 
 class HttpTransport:
-    def __init__(self, *, enable_paid_calls=False, key_source=None):
+    def __init__(self, *, enable_paid_calls=False, key_source=None, recorder=None):
         self.enable_paid_calls = enable_paid_calls is True
         self.key_source = key_source
+        self.recorder = recorder
 
     def send(self, wire, *, api_key=None, timeout, max_response_bytes=2 * 1024 * 1024):
         if not self.enable_paid_calls:
             raise ValueError("Paid network calls are disabled")
-        if wire.url != endpoint(wire.provider, wire.model):
+        from ..native_search import SEARCH_ENDPOINTS
+        if wire.url not in (endpoint(wire.provider, wire.model), SEARCH_ENDPOINTS.get(wire.provider)):
             raise ValueError("Unapproved API endpoint")
         if self.key_source is not None:
             if api_key is not None:
@@ -72,6 +75,8 @@ class HttpTransport:
         if len(body) > 512 * 1024:
             raise ValueError("Input exceeds connection-test byte limit")
         headers = {"Content-Type": "application/json", "Accept-Encoding": "identity"}
+        if wire.provider == 'Alibaba Cloud' and wire.url == SEARCH_ENDPOINTS['Alibaba Cloud']:
+            headers['X-DashScope-SSE'] = 'enable'
         if wire.provider == "Anthropic":
             headers.update({"x-api-key": api_key, "anthropic-version": "2023-06-01"})
         elif wire.provider == "Google":
@@ -82,6 +87,15 @@ class HttpTransport:
         deadline = time.monotonic() + timeout
         connection = http.client.HTTPSConnection(url.hostname, timeout=timeout)
         chunks, size, status, request_id = [], 0, None, None
+        correlation_id = uuid.uuid4().hex
+        started = time.monotonic()
+        if self.recorder is not None:
+            # Redact the active key even if a provider echoes it in an error body.
+            self.recorder.secrets = tuple(set(self.recorder.secrets + (api_key,)))
+            self.recorder.append('model_request', correlation_id=correlation_id,
+                data={'provider':wire.provider, 'model':wire.model, 'url':wire.url,
+                      'timeout_seconds':timeout},
+                artifacts={'request_body':body.decode('utf-8')})
         try:
             connection.request("POST", url.path, body=body, headers=headers)
             remaining = deadline - time.monotonic()
@@ -114,10 +128,29 @@ class HttpTransport:
                         status=status,
                         request_id=request_id,
                     )
-            return HttpResult(status, b"".join(chunks), request_id)
+            result = HttpResult(status, b"".join(chunks), request_id)
+            if self.recorder is not None:
+                self.recorder.append('model_response', correlation_id=correlation_id,
+                    data={'status':status, 'request_id':request_id,
+                          'elapsed_seconds':time.monotonic()-started,
+                          'bytes':len(result.raw)},
+                    artifacts={'response_body':result.raw.decode('utf-8',errors='replace')})
+            return result
+        except TransportFailure as failure:
+            if self.recorder is not None:
+                self.recorder.append('error',correlation_id=correlation_id,
+                    data={'code':failure.code, 'status':status,
+                          'elapsed_seconds':time.monotonic()-started},
+                    artifacts={'partial_response':failure.partial.decode('utf-8',errors='replace')})
+            raise
         except (OSError, http.client.HTTPException) as failure:
             if isinstance(failure, http.client.IncompleteRead) and failure.partial:
                 chunks.append(failure.partial)
+            if self.recorder is not None:
+                self.recorder.append('error',correlation_id=correlation_id,
+                    data={'code':'delivery_uncertain', 'status':status,
+                          'elapsed_seconds':time.monotonic()-started},
+                    artifacts={'partial_response':b''.join(chunks).decode('utf-8',errors='replace')})
             raise TransportFailure(
                 "delivery_uncertain",
                 partial=b"".join(chunks),

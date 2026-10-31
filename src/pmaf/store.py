@@ -56,7 +56,7 @@ def assess(
         utc_time(schedule[k]) for k in ("presentation_utc", "submission_deadline_utc")
     )
     r, s = utc_time(received), utc_time(started)
-    if r < s or r < t:
+    if r < s or s < t:
         return {"status": "invalid", "value": None, "reason": "invalid_receipt_time"}
     if r > c:
         return {"status": "invalid", "value": None, "reason": "after_deadline"}
@@ -68,12 +68,15 @@ def assess(
         parsed = loads(answer)
     except (ValueError, TypeError, RecursionError):
         return {"status": "invalid", "value": None, "reason": "invalid_json"}
-    if not isinstance(parsed, dict) or set(parsed) != {"value"}:
+    field = contract["field"]
+    if field not in ("value", "probability", "prediction"):
+        raise ValueError("Unsupported response field")
+    if not isinstance(parsed, dict) or set(parsed) != {field}:
         reason = "invalid_structure"
-    elif type(parsed["value"]) not in (float, int):
+    elif type(parsed[field]) not in (float, int):
         reason = "not_a_number"
     else:
-        value = parsed["value"]
+        value = parsed[field]
         try:
             finite = math.isfinite(value)
         except OverflowError:

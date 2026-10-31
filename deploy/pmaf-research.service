@@ -1,0 +1,26 @@
+[Unit]
+Description=PMAF prospective research experiment
+Wants=network-online.target pmaf-calc.socket
+After=network-online.target pmaf-calc.socket
+
+[Service]
+Type=simple
+User=pmaf
+Group=pmaf
+Environment=PYTHONPATH=/opt/pmaf/research-current/runner/src
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/pmaf/research-venv/bin/python -m pmaf.live_runtime --config /etc/pmaf/research-runtime.json
+Restart=on-failure
+RestartSec=30
+TimeoutStopSec=150
+StateDirectory=pmaf/research-20261101
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+CapabilityBoundingSet=
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

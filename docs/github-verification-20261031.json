@@ -1,0 +1,30 @@
+{
+  "checked_at_utc": "2026-10-31T00:55:22.367980+00:00",
+  "dataset_byte_identical_to_vm": true,
+  "questions": 32,
+  "targets": 16,
+  "fields": 8,
+  "assignments": 576,
+  "baseline_waiting": 96,
+  "dispatch_waiting": 576,
+  "vm_source_files_identical": 45,
+  "manifest_sha256": "87725b024056773bcd09751d92faeb781e4eefcaea7afe00e288e0809b756d55",
+  "scanned_files_including_archives": 1356,
+  "secret_pattern_findings": [],
+  "paid_api_calls": 0,
+  "unit_tests": {
+    "platform": "Windows",
+    "command": "python -m unittest discover -s tests -q",
+    "passed": 265,
+    "failed": 0,
+    "duration_seconds": 212.637,
+    "paid_api_calls": 0
+  },
+  "limitations": [
+    "Tests cover implemented cases, not all possible defects.",
+    "Official publication evidence is rechecked before opening.",
+    "UK and ECFIN outcomes can require reviewed transcription.",
+    "Native provider-internal browsing is not fully observable."
+  ],
+  "secret_scan_note": "Initial substring hits were reviewed and identified as govuk-icon-mask SVG asset names; token-boundary matching excludes these false positives. This is pattern-based scanning, not a proof of absence."
+}
