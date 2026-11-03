@@ -57,8 +57,9 @@ def verify_narrated_acceptance(plan, activation, report_path):
     expected={(a['model']['provider'],a['model']['api_model_id'],a['model_config_id']) for a in plan['assignments']}
     if not isinstance(report,list) or len(report)!=len(expected):
         raise ValueError('Incomplete narrated model coverage')
+    probe = 'narrated-iana-chain-v5' if plan.get('experiment_id') == NOVEMBER_6_EXPERIMENT else 'narrated-iana-chain-v4'
     passed={(r.get('provider'),r.get('api_model_id'),r.get('model_config_id')) for r in report
-            if isinstance(r,dict) and r.get('passed') is True and r.get('probe')=='narrated-iana-chain-v4'}
+            if isinstance(r,dict) and r.get('passed') is True and r.get('probe')==probe}
     import re
     images={r.get('document_image') for r in report if isinstance(r,dict)}
     if len(images)!=1 or not re.fullmatch(r'sha256:[0-9a-f]{64}',next(iter(images)) or ''):

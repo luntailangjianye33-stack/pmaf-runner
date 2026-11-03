@@ -25,13 +25,13 @@ Print the integer represented by its first six hexadecimal digits. Submit that i
 and cite the search, page and calculation events. Explain the evidence and uncertainty."""
 
 
-def verify_narrated(audit, response):
-    """Check the actual linked evidence bytes, not the agent's account of its actions."""
+def probe_evidence(audit, response):
+    """Return procedural feedback and the private grading value separately."""
     cited = {}
     for ref in response['sources']:
         path, receipt, payload = audit._event(ref)
         if not (path/'delivery.json').is_file() or read_json(path/'review.json')['classification'] != 'allowed':
-            return False
+            return 'Cite only reviewed records delivered in this session.', None
         cited[ref] = receipt, payload
     exposures = {}
     acquisitions = {}
@@ -42,13 +42,19 @@ def verify_narrated(audit, response):
             exposures[event_id] = event['sequence']
         elif event['kind']=='download':
             acquisitions[event_id] = event['sequence']
+    stage = 0
+    calculations = []
     for ref, (receipt, body) in cited.items():
-        if receipt['kind'] not in ('download','fetch') or 'https://www.iana.org/help/example-domains' not in receipt['source_urls']:
+        if receipt['kind'] not in ('download','fetch') or not any(
+            re.fullmatch(r'https://www\.iana\.org/help/example-domains(?:\?trk=[A-Za-z0-9_.%-]+)?', url)
+            for url in receipt['source_urls']):
             continue
+        stage = max(stage, 1)
         if not any(r['kind']=='search' and receipt['request']['url'] in r['source_urls']
                    and search in exposures and ref in acquisitions and exposures[search] < acquisitions[ref]
                    for search,(r,_) in cited.items()):
             continue
+        stage = 2
         page_hash=digest(body)
         expected = int(page_hash[:6],16)
         for calc, output in cited.values():
@@ -56,12 +62,30 @@ def verify_narrated(audit, response):
                 continue
             observed = json.loads(output)
             lines=observed['stdout'].strip().splitlines()
-            printed=bool(lines and re.fullmatch(r'(?:result\s*[:=]\s*)?'+str(expected),lines[-1].strip(),re.I))
-            if (observed['exit_code']==0 and printed
-                    and response['value']==expected and observed.get('resources',{}).get('cpu_usec',0)>0
-                    and response.get('rationale') and response.get('uncertainty')):
-                return True
-    return False
+            printed = re.fullmatch(r'(?:(?:result|integer value)\s*[:=]\s*)?(-?\d+)',lines[-1].strip(),re.I) if lines else None
+            if observed['exit_code']==0 and printed and observed.get('resources',{}).get('cpu_usec',0)>0:
+                # An incorrect but well-formed calculation is graded after submission.
+                calculations.append((expected, printed.group(1)))
+    if calculations:
+        return None, calculations
+    feedback = (
+        'This task requires the official Example Domains page. Locate it through an approved search, retrieve it and cite its delivered event ID.',
+        'Cite the approved search that returned the URL you then retrieved, together with the page and calculation IDs.',
+        'Run a calculation with the delivered page ID as an input, print an integer on the final output line, and cite that calculation.',
+    )
+    return feedback[stage], None
+
+
+def probe_submission_check(audit, action):
+    return probe_evidence(audit, action)[0]
+
+
+def verify_narrated(audit, response):
+    issue, result = probe_evidence(audit, response)
+    if issue:
+        return False
+    return bool(any(printed == str(expected) and response['value']==expected for expected, printed in result)
+                and response.get('rationale') and response.get('uncertainty'))
 
 
 def main():
@@ -122,12 +146,13 @@ def main():
             'Do not search again. Do not use calculation or download in this test.')
         result={'model_config_id':m['config_id'],'at_utc':stamp.isoformat()}
         if a.narrated:
-            result.update(probe='narrated-iana-chain-v4',document_image=document_image,provider=m['provider'],api_model_id=m['api_model_id'])
+            result.update(probe='narrated-iana-chain-v5',document_image=document_image,provider=m['provider'],api_model_id=m['api_model_id'])
         try:
             response=run_assignment(root=folder/'run',audit=audit,model={
                 'provider':m['provider'],'api_model_id':m['api_model_id']},
                 question_text=NARRATED_TASK if a.narrated else question,
                 forecast_format='point' if a.narrated else 'binary_probability',transport=transport,
+                submission_check=probe_submission_check if a.narrated else None,
                 tool_operation=ResearchTools(audit,calculator=calculator,document_converter=converter) if a.narrated else ResearchTools(audit),
                 reserve=pricing.reserve,settle=pricing.settle,
                 limits=Limits(narrated=True) if a.narrated else Limits(model_calls=4,tool_calls=1,output_tokens=2048))

@@ -250,6 +250,18 @@ class ResearchLoopTests(unittest.TestCase):
         self.assertEqual(result['sources'],[])
         self.assertIn('available_ids',json.dumps(self.calls[-1]))
 
+    def test_pre_submission_warnings_allow_one_valid_final_in_same_assignment(self):
+        final=dict(action='final',value=0.25,sources=[],rationale='Statistical evidence.',
+                   uncertainty='Sampling variation.')
+        messages=iter(['Complete the required procedure.',None])
+        result=self.run_case([dict(final,value=1.3),dict(final,value='0.25'),final,final],
+            limits=Limits(narrated=True),submission_check=lambda audit,action:next(messages))
+        self.assertEqual(result['value'],0.25)
+        self.assertIn('Complete the required procedure.',json.dumps(self.calls[-1]))
+        events=[json.loads(f.read_bytes()) for f in (self.audit.recorder.root/'events').glob('*.json')]
+        self.assertEqual(sum(e['kind']=='final_answer' for e in events),1)
+        self.assertEqual([e['data']['code'] for e in events if e['kind']=='error'].count('invalid_final_format'),2)
+
     def test_openai_token_exhaustion_has_a_specific_recoverable_reason(self):
         from pmaf.providers.protocol import build_request, parse_reply
         request=build_request('OpenAI','test',[dict(role='system',content='test'),

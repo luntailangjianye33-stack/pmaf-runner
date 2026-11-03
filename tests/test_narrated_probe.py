@@ -7,7 +7,7 @@ from pmaf.accounts import digest
 from pmaf.research_audit import ResearchAudit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'scripts'))
-from check_research_end_to_end import verify_narrated
+from check_research_end_to_end import verify_narrated, probe_submission_check
 
 
 class NarratedProbeTests(unittest.TestCase):
@@ -23,16 +23,19 @@ class NarratedProbeTests(unittest.TestCase):
                 audit.deliver(event,model_text=body.decode())
                 return event
             page=b'<html>test payload</html>'
-            url='https://www.iana.org/help/example-domains'
+            url='https://www.iana.org/help/example-domains?trk=public_post_comment-text'
             query={'query':'IANA example domains','backend':'fixture'}
             search=deliver('search',query,url.encode(),[url])
             unrelated=deliver('search',query,b'other',['https://example.org/'])
             fetch=deliver('fetch',{'url':url},page)
             value=int(digest(page)[:6],16)
             calc=deliver('calculation',dict(code='fixture',environment='python-stdlib',inputs=[fetch]),
-                json.dumps(dict(exit_code=0,stdout=str(value),resources=dict(cpu_usec=123))).encode())
+                json.dumps(dict(exit_code=0,stdout=f'Integer value: {value}',resources=dict(cpu_usec=123))).encode())
             response=dict(value=value,sources=[search,fetch,calc],rationale='Digest',uncertainty='Page version')
             self.assertTrue(verify_narrated(audit,response))
+            self.assertIn('official',probe_submission_check(audit,dict(response,sources=[])))
+            self.assertIsNone(probe_submission_check(audit,dict(response,value=value+1)))
+            self.assertFalse(verify_narrated(audit,dict(response,value=value+1)))
             self.assertFalse(verify_narrated(audit,dict(response,sources=[unrelated,fetch,calc])))
             late=deliver('search',query,url.encode(),[url])
             self.assertFalse(verify_narrated(audit,dict(response,sources=[late,fetch,calc])))

@@ -100,7 +100,7 @@ def tool_format_error(action, kind, model, native_search, narrated=False):
 
 def run_assignment(*, root, audit, model, question_text, forecast_format,
                    transport, tool_operation, reviewer=None, reserve, settle,
-                   limits=Limits(), native_search=True):
+                   limits=Limits(), native_search=True, submission_check=None):
     """reserve(call_id, wire) must durably reserve an upper cost bound before send.
 
     settle(call_id, reply) records usage; uncertain calls retain their reservation.
@@ -280,13 +280,20 @@ with approved inputs. You can optionally attach a short note to a tool action, o
                         action = {k:v for k,v in action.items() if k!='note'}
                 if action.get('action') == 'final':
                     explanation = {k:action[k] for k in ('rationale','uncertainty')} if limits.narrated else {}
+                    value, sources = action.get('value'), action.get('sources')
+                    issue = None
                     if set(action) != {'action','value','sources',*explanation}:
-                        raise ValueError('Invalid final fields')
-                    value, sources = action['value'], action['sources']
-                    if type(value) not in (int,float) or not math.isfinite(value):
-                        raise ValueError('Invalid forecast value')
-                    if forecast_format=='binary_probability' and not 0 <= value <= 1:
-                        raise ValueError('Probability outside range')
+                        issue = 'Invalid final fields. Use action, value, sources' + (', rationale and uncertainty.' if limits.narrated else '.')
+                    elif type(value) not in (int,float) or (type(value) is float and not math.isfinite(value)):
+                        issue = 'Invalid forecast value. Supply a finite JSON number.'
+                    elif forecast_format=='binary_probability' and not 0 <= value <= 1:
+                        issue = 'Probability outside range. Supply a number from 0 to 1.'
+                    if issue:
+                        if not limits.narrated:
+                            raise ValueError(issue)
+                        audit.recorder.append('error',data={'code':'invalid_final_format','turn':turn,'instruction':issue})
+                        transcript.append({'role':'tool','status':'rejected','instruction':issue})
+                        continue
                     if (not isinstance(sources,list) or any(not isinstance(s,str) for s in sources)
                             or not set(sources) <= approved):
                         if limits.narrated:
@@ -296,6 +303,12 @@ with approved inputs. You can optionally attach a short note to a tool action, o
                                 'available_ids':sorted(approved)})
                             continue
                         raise ValueError('Citation was not approved and delivered')
+                    if submission_check is not None:
+                        issue = submission_check(audit, action)
+                        if issue:
+                            audit.recorder.append('error',data={'code':'incomplete_submission','turn':turn,'instruction':issue})
+                            transcript.append({'role':'tool','status':'rejected','instruction':issue})
+                            continue
                     audit.recorder.append('final_answer',data={'value':value,'sources':sources,**explanation,
                         'received_at_utc':received,'forecast_format':forecast_format})
                     checkpoint=audit.recorder.append('run_end',data={'status':'submitted'})
