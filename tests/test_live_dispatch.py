@@ -33,6 +33,16 @@ class DispatchTests(unittest.TestCase):
         immutable(self.root/'assignments'/('a'*64)/'claim.json',json_bytes({'attempt':1}))
         self.assertEqual(self.tick('2026-11-02T10:01:00Z')['held'],1)
         self.assertEqual(self.calls,[])
+    def test_restarted_worker_collects_last_checkpoint_without_provider_call(self):
+        from pmaf.session_workspace import SessionWorkspace
+        folder=self.root/'assignments'/self.a['run_id']
+        immutable(folder/'claim.json',json_bytes({'attempt':1}))
+        immutable(folder/'run/started.json',json_bytes({'limits':{'narrated':True}}))
+        SessionWorkspace(folder/'run').commit('event', {'notes/recovered.md':'b2s='})
+        self.assertEqual(self.tick('2026-11-02T12:01:00Z')['held'],1)
+        self.assertEqual((folder/'run/notes/recovered.md').read_bytes(),b'ok')
+        self.assertFalse(self.calls)
+
     def test_late_result_not_saved_as_received(self):
         def late(a): return {'received_at_utc':'2026-11-02T12:00:01Z'}
         result=dispatch_tick(self.plan,self.root,late,clock=lambda:'2026-11-02T10:00:00Z')

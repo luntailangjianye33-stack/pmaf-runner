@@ -159,6 +159,8 @@ def parse_reply(wire, response):
             complete = reason == "completed" and not any(
                 p.get("type") == "refusal" for p in parts
             )
+            if reason == "incomplete" and (data.get("incomplete_details") or {}).get("reason") == "max_output_tokens":
+                reason = "max_output_tokens"
             u = data.get("usage") or {}
             usage = {
                 "input_tokens": token(u, "input_tokens"),

@@ -9,6 +9,19 @@ from .providers.protocol import endpoint
 from .store import immutable
 
 
+# This registered experiment requires the narrated interface even if a legacy
+# runtime configuration is supplied. Older releases keep their original contract.
+NOVEMBER_6_EXPERIMENT = 'pmaf_multidomain_32_20261106'
+FINAL_VALUE_WORDING = {
+    'binary_probability': (
+        'Return one JSON object with a probability field between 0 and 1.',
+        'Submit a finite probability between 0 and 1 in the final action value.'),
+    'point_conditional_mean': (
+        'Return one JSON object with a prediction field containing a finite number in the stated unit.',
+        'Submit a finite number in the stated unit in the final action value.'),
+}
+
+
 def build_plan(dataset):
     root=Path(dataset).resolve()
     baseline=prepare(root)  # Verify every manifest file and material before planning.
@@ -80,6 +93,15 @@ def prompt_for(dataset, assignment):
     if not path.is_relative_to(root): raise ValueError('Unsafe material path')
     material=path.read_bytes()
     if digest(material)!=assignment['material_sha256']: raise ValueError('Material changed')
+    if assignment['experiment_id'] == NOVEMBER_6_EXPERIMENT:
+        original, rendered = FINAL_VALUE_WORDING[q['forecast_format']]
+        if q['prompt'].count(original) != 1:
+            raise ValueError('Unexpected registered submission wording')
+        q = dict(q, prompt=q['prompt'].replace(original, rendered))
+        return json_bytes({'question':q, 'provided_material':read_json(path),
+            'response_protocol':'Submit one final JSON action with action="final", value, sources '
+                '(approved event IDs), rationale and uncertainty. Use an empty source list '
+                'if relying only on supplied material.'}).decode()
     return json_bytes({'question':q,'provided_material':read_json(path),
         'response_protocol':'Use the agent action/final value protocol; the runner maps the final value to probability or prediction.'}).decode()
 

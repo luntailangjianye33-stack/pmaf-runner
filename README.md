@@ -70,5 +70,6 @@ The command rejects HOLD questions, unpinned inputs, absent times and datasets w
 - `operations.py`, `scripts/trial_monitor.py`, `deploy/`: operational components.
 - `tests/`: offline regression and integration tests.
 - `research_audit.py`, `flight_recorder.py`: research provenance and observable activity; see [research recording](docs/research-recording.md).
+- `research_loop.py`, `research_tools.py`, `session_workspace.py`: per-question calculations, working files and collection of forecast notes; see [narrated forecast assignments](docs/narrated-research.md).
 
 See [deployment instructions](deploy/README.md) and [release preparation](src/pmaf/release.py). The [stage-6 README](docs/README-stage6-archive.md) is retained as a historical record; its version numbers, counts and pending-work statements describe that stage. Production activation requires current model configuration, verified publication routes, a formally frozen dataset, live execution integration and acceptance evidence.

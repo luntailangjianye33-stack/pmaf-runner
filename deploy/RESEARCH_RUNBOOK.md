@@ -7,6 +7,12 @@ Credential values are held separately in `/etc/pmaf/research-keys.env` (root:pma
 or sudo access. `pmaf-calc.socket` accepts only bounded calculations in the pinned
 unprivileged, network-isolated container.
 
+For narrated document reading, build the separate fixed-purpose image from the runner root before acceptance:
+
+    sudo docker build --iidfile /etc/pmaf/document-image-id -f deploy/Dockerfile.documents .
+
+The worker launches the pinned local image with no network, host volumes or credentials. Original public downloads (up to 8 MiB) are archived by event ID. The forecasting model receives a document handle only. Each requested page, outline, sheet list or cell range gets its own content review, including the sheet heading context. Use the approved excerpt ID for citation and Python input. For PDFs only the text layer and outline are available. A scanned page or uncertain mathematical layout requires another readable source. No authentication or paywall bypass is provided.
+
 Services:
 - `pmaf-research.service`: continuously schedules questions; overlapping response
   windows run concurrently. No calls occur before the frozen opening time.

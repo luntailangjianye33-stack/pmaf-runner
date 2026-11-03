@@ -15,6 +15,7 @@ from .accounts import json_bytes
 from .configuration import utc_time
 from .store import immutable
 from .flight_recorder import FlightRecorder
+from .document_reader import ROUTER, document_kind, selector_kind
 
 
 BLOCKED = ('metaculus.com', 'manifold.markets', 'polymarket.com', 'kalshi.com',
@@ -91,10 +92,10 @@ No live backend or arbitrary-code executor is enabled by this method.
             payload, content_type, urls = operation()
             event = self.record(kind, request=request, payload=payload,
                                 content_type=content_type, source_urls=urls)
-        except Exception:
-            immutable(attempt / 'finish.json', json_bytes(dict(status='failed_or_blocked',
+        except Exception as error:
+            immutable(attempt / 'finish.json', json_bytes(dict(status='failed_or_blocked', error_type=type(error).__name__,
                 finished_at_utc=self.clock())))
-            self.recorder.append('error', data=dict(tool=kind, status='failed_or_blocked'),
+            self.recorder.append('error', data=dict(tool=kind, status='failed_or_blocked', error_type=type(error).__name__),
                                  correlation_id=attempt.name)
             raise RuntimeError('Audited tool failed; inspect its receipt') from None
         immutable(attempt / 'finish.json', json_bytes(dict(status='quarantined',
@@ -145,6 +146,13 @@ artifact IDs; fetch/download: URL. No headers, API keys or hidden CoT.
             raise ValueError('Evidence changed')
         return path, receipt, payload
 
+    def can_extract(self,event_id,selector):
+        path,receipt,raw=self._event(event_id)
+        review=json.loads((path/'review.json').read_text())
+        return (receipt['kind'] in ('fetch','download') and review['classification']=='uncertain'
+                and review['reviewer']==ROUTER and selector_kind(selector) is not None
+                and selector_kind(selector)==document_kind(raw,receipt['content_type']))
+
     def review(self, event_id, *, classification, reviewer, reason):
         """Trusted reviewer, separate from the forecasting model, makes a decision."""
         stamp = self._time()
@@ -159,6 +167,9 @@ artifact IDs; fetch/download: URL. No headers, API keys or hidden CoT.
             for input_id in inputs:
                 input_path, _, _ = self._event(input_id)
                 review = json.loads((input_path / 'review.json').read_text())
+                if (receipt['kind']=='extraction'
+                        and self.can_extract(input_id,receipt['request']['extractor'])):
+                    continue
                 if review['classification'] != 'allowed':
                     raise ValueError('Calculation used unapproved input')
         immutable(path / 'review.json', json_bytes(dict(classification=classification,

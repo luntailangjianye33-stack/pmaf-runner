@@ -42,6 +42,10 @@ def dispatch_tick(plan, root, execute, *, clock=now, workers=72, executor=None, 
             t=assignment['time']
             if current<utc_time(t['presentation_utc']): counts['waiting']+=1; continue
             if (folder/'claim.json').exists() or (folder/'queued.json').exists():
+                run = folder/'run'
+                if (run/'started.json').is_file() and read_json(run/'started.json').get('limits',{}).get('narrated'):
+                    from .session_workspace import SessionWorkspace
+                    SessionWorkspace(run).collect()
                 immutable(receipt,json_bytes({'status':'held','reason':'interrupted_claim',
                                              'at_utc':stamp,'run_id':run_id}))
                 counts['held']+=1; continue

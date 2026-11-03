@@ -1,0 +1,10 @@
+**
+!deploy/
+!deploy/requirements-documents.lock
+!src/
+!deploy/
+!deploy/requirements-documents.lock
+!src/pmaf/
+!deploy/
+!deploy/requirements-documents.lock
+!src/pmaf/document_reader.py

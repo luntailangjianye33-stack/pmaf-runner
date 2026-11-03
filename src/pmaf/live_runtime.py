@@ -14,7 +14,7 @@ from .accounts import digest,json_bytes
 from .configuration import read_json,utc_time
 from .credentials import from_config
 from .live_dispatch import dispatch_tick,verify_activation,now
-from .runtime_plan import prompt_for
+from .runtime_plan import NOVEMBER_6_EXPERIMENT, prompt_for
 from .research_audit import ResearchAudit
 from .research_loop import run_assignment,Limits
 from .research_budget import ResearchBudget
@@ -46,6 +46,28 @@ def opening_decision(root,assignment,stamp):
     return record
 
 
+def verify_narrated_acceptance(plan, activation, report_path):
+    if not report_path:
+        raise ValueError('Missing narrated acceptance report')
+    raw=Path(report_path).read_bytes()
+    if digest(raw) != activation.get('narrated_acceptance_sha256'):
+        raise ValueError('Acceptance report differs from activation')
+    from .configuration import loads
+    report=loads(raw)
+    expected={(a['model']['provider'],a['model']['api_model_id'],a['model_config_id']) for a in plan['assignments']}
+    if not isinstance(report,list) or len(report)!=len(expected):
+        raise ValueError('Incomplete narrated model coverage')
+    passed={(r.get('provider'),r.get('api_model_id'),r.get('model_config_id')) for r in report
+            if isinstance(r,dict) and r.get('passed') is True and r.get('probe')=='narrated-iana-chain-v4'}
+    import re
+    images={r.get('document_image') for r in report if isinstance(r,dict)}
+    if len(images)!=1 or not re.fullmatch(r'sha256:[0-9a-f]{64}',next(iter(images)) or ''):
+        raise ValueError('Missing or inconsistent document worker image')
+    if passed != expected:
+        raise ValueError('Narrated probe missing, failed, or used a different model')
+    return images.pop()
+
+
 class Runtime:
     def __init__(self,config):
         self.config=config
@@ -55,6 +77,13 @@ class Runtime:
         if digest(json_bytes(config['limits']))!=self.activation['limits_sha256']:
             raise ValueError('Runtime limits changed after activation')
         self.limits=Limits(**config['limits']);self.limits.validate()
+        if self.plan['experiment_id'] == NOVEMBER_6_EXPERIMENT and not self.limits.narrated:
+            raise ValueError('November 6 registration requires narrated mode')
+        if self.limits.narrated and self.plan['repetitions'] != 1:
+            raise ValueError('The narrated experiment requires one assignment per model and question')
+        self.document_image=None
+        if self.limits.narrated:
+            self.document_image=verify_narrated_acceptance(self.plan, self.activation, config.get('narrated_acceptance'))
         self.pending={}
         self.executor=ThreadPoolExecutor(max_workers=config['workers'])
         self.keys=from_config(config['credentials'])
@@ -73,7 +102,7 @@ class Runtime:
         pricing=PricedBudget(self.budget)
         result=run_assignment(root=folder/'run',audit=audit,model=assignment['model'],
             question_text=prompt_for(self.dataset,assignment),forecast_format=assignment['forecast_format'],
-            transport=transport,tool_operation=ResearchTools(audit,calculator=socket_calculator),reserve=pricing.reserve,
+            transport=transport,tool_operation=ResearchTools(audit,calculator=socket_calculator,document_image=self.document_image),reserve=pricing.reserve,
             settle=pricing.settle,limits=self.limits)
         field='probability' if assignment['forecast_format']=='binary_probability' else 'prediction'
         return dict(result,identity=identity,answer={field:result['value']})

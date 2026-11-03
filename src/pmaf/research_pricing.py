@@ -51,9 +51,9 @@ def cost(wire,input_tokens,output_tokens,search_calls=0):
 class PricedBudget:
     def __init__(self,budget): self.budget=budget; self.requests={}
 
-    def reserve(self,call_id,wire):
-        # Native retrieval adds provider-side context. Reserve a deliberately
-        # conservative envelope; this is an accounting guard, not an API billing cap.
+    @staticmethod
+    def reservation_terms(wire):
+        """Return the same accounting envelope used by the live guard without sending."""
         native=is_search(wire)
         inputs=2_000_000 if native else len(json_bytes(wire.body))+4096
         output=wire.body.get('max_output_tokens',wire.body.get('max_tokens',
@@ -63,6 +63,10 @@ class PricedBudget:
             output+=wire.body.get('thinking_budget',wire.body.get('parameters',{}).get('thinking_budget',0))
         if wire.provider=='DeepSeek' and native: inputs=output=0
         bound=cost(wire,inputs,output,10 if native else 0)
+        return bound, inputs, output, native
+
+    def reserve(self,call_id,wire):
+        bound,inputs,output,native=self.reservation_terms(wire)
         self.budget.reserve(call_id,bound,digest(json_bytes(wire.body)))
         self.requests[call_id]=wire
         immutable(self.budget._path(call_id)/'pricing.json',json_bytes({
