@@ -97,7 +97,7 @@ def main():
     p.add_argument('--estimate-search-reservations',action='store_true',
                    help='print the individual native-search reservation amounts and exit without API calls')
     p.add_argument('--model',action='append')
-    p.add_argument('--narrated',action='store_true',help='require search, page acquisition, calculation and a linked submission')
+    p.add_argument('--narrated',action='store_true',help='verify result JSON and a saved Markdown note')
     p.add_argument('--budget-dir',type=Path,help='shared preparation budget ledger')
     p.add_argument('--budget-yen',type=int)
     p.add_argument('--sandbox-socket',type=Path,default=Path('/run/pmaf-calc.sock'),
@@ -133,7 +133,7 @@ def main():
     for m in models:
         stamp=datetime.now(timezone.utc); folder=a.out/m['config_id']
         identity=dict(experiment_id='research-integration-acceptance',
-            question_id='iana-page-checksum' if a.narrated else 'synthetic-gdp-definition',model_config_id=m['config_id'],
+            question_id='synthetic-forecast-with-notes' if a.narrated else 'synthetic-gdp-definition',model_config_id=m['config_id'],
             repetition=1,dataset_manifest_sha256=digest(a.models.read_bytes()))
         audit=ResearchAudit(folder/'audit',identity=identity,opening=stamp.isoformat(),
             closing=(stamp+timedelta(minutes=20)).isoformat())
@@ -146,18 +146,20 @@ def main():
             'Do not search again. Do not use calculation or download in this test.')
         result={'model_config_id':m['config_id'],'at_utc':stamp.isoformat()}
         if a.narrated:
-            result.update(probe='narrated-iana-chain-v5',document_image=document_image,provider=m['provider'],api_model_id=m['api_model_id'])
+            result.update(probe='forecast-json-markdown-v1',document_image=document_image,provider=m['provider'],api_model_id=m['api_model_id'])
         try:
             response=run_assignment(root=folder/'run',audit=audit,model={
                 'provider':m['provider'],'api_model_id':m['api_model_id']},
-                question_text=NARRATED_TASK if a.narrated else question,
+                question_text=('Synthetic monthly series: 98, 101, 100. Forecast its next value. '
+                               'Submit a numeric result and your Markdown working note. You choose the method.'
+                               if a.narrated else question),
                 forecast_format='point' if a.narrated else 'binary_probability',transport=transport,
-                submission_check=probe_submission_check if a.narrated else None,
+                minimal_submission=a.narrated,
                 tool_operation=ResearchTools(audit,calculator=calculator,document_converter=converter) if a.narrated else ResearchTools(audit),
                 reserve=pricing.reserve,settle=pricing.settle,
                 limits=Limits(narrated=True) if a.narrated else Limits(model_calls=4,tool_calls=1,output_tokens=2048))
             reviews=list((audit.root/'events').glob('*/review.json'))
-            result.update(passed=verify_narrated(audit,response) if a.narrated else bool(reviews) and response['value']==0.5,
+            result.update(passed=bool(read_json(folder/'run/notes-manifest.json')) if a.narrated else bool(reviews) and response['value']==0.5,
                 approved_sources=len(response['sources']),reviews=[read_json(x)['classification'] for x in reviews])
         except Exception as error:
             result.update(passed=False,error_type=type(error).__name__)

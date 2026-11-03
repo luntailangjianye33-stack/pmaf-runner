@@ -262,6 +262,23 @@ class ResearchLoopTests(unittest.TestCase):
         self.assertEqual(sum(e['kind']=='final_answer' for e in events),1)
         self.assertEqual([e['data']['code'] for e in events if e['kind']=='error'].count('invalid_final_format'),2)
 
+    def test_minimal_forecast_requires_note_and_accepts_bare_json_without_research(self):
+        result=self.run_case([{'probability':0.0}, {'action':'note','markdown':'Used the supplied history.'},
+            {'probability':2}, {'probability':0.0,'extra':'review later','sources':['personal bibliography']}],
+            limits=Limits(narrated=True),minimal_submission=True)
+        self.assertEqual(result['value'],0.0)
+        self.assertEqual(result['sources'],[])
+        self.assertIn('Markdown working note',json.dumps(self.calls[1]))
+        self.assertIn('Probability outside range',json.dumps(self.calls[3]))
+        self.assertEqual([p.read_text() for p in (self.root/'run/notes').glob('*.md')],['Used the supplied history.'])
+        self.assertEqual(len(json.loads((self.root/'run/notes-manifest.json').read_bytes())),1)
+
+    def test_minimal_point_forecast_accepts_inline_markdown_and_unusual_value(self):
+        result=self.run_case([{'prediction':-340,'markdown':'A downside scenario.'}],
+            forecast_format='point',limits=Limits(narrated=True),minimal_submission=True)
+        self.assertEqual(result['value'],-340)
+        self.assertEqual([p.read_text() for p in (self.root/'run/notes').glob('*.md')],['A downside scenario.'])
+
     def test_openai_token_exhaustion_has_a_specific_recoverable_reason(self):
         from pmaf.providers.protocol import build_request, parse_reply
         request=build_request('OpenAI','test',[dict(role='system',content='test'),

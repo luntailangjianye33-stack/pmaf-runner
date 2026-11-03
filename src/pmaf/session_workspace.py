@@ -1,4 +1,5 @@
 """Store approved calculation state and recover notes without resending a forecast."""
+import base64
 from pathlib import Path
 from .accounts import digest, json_bytes
 from .configuration import loads, read_json
@@ -43,4 +44,18 @@ class SessionWorkspace:
             return False
         atomic_json(self.run / 'notes-status.json', {'status':'collected', 'count':len(manifest)})
         return True
+
+    def add_note(self, markdown, turn):
+        if not isinstance(markdown, str) or not markdown.strip():
+            raise ValueError('Supply a nonempty Markdown note.')
+        files = self.files()
+        name = f'notes/turn-{turn}.md'
+        while name in files:
+            name = name[:-3] + '-note.md'
+        files[name] = base64.b64encode(markdown.encode('utf-8')).decode('ascii')
+        self.commit(f'note-{turn}', files)
+
+    def has_note(self):
+        return any(name.startswith('notes/') and name.lower().endswith('.md') and data.strip()
+                   for name, data in validated_files(self.files()).items())
 

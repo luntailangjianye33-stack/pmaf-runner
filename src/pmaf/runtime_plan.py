@@ -99,9 +99,9 @@ def prompt_for(dataset, assignment):
             raise ValueError('Unexpected registered submission wording')
         q = dict(q, prompt=q['prompt'].replace(original, rendered))
         return json_bytes({'question':q, 'provided_material':read_json(path),
-            'response_protocol':'Submit one final JSON action with action="final", value, sources '
-                '(approved event IDs), rationale and uncertainty. Use an empty source list '
-                'if relying only on supplied material.'}).decode()
+            'response_protocol':'Submit a result JSON with action="final" and numeric value, plus at least '
+                'one Markdown working note. A note may be sent directly as markdown. '
+                'Sources and additional explanations are optional.'}).decode()
     return json_bytes({'question':q,'provided_material':read_json(path),
         'response_protocol':'Use the agent action/final value protocol; the runner maps the final value to probability or prediction.'}).decode()
 

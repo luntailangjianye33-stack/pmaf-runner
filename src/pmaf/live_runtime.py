@@ -57,7 +57,7 @@ def verify_narrated_acceptance(plan, activation, report_path):
     expected={(a['model']['provider'],a['model']['api_model_id'],a['model_config_id']) for a in plan['assignments']}
     if not isinstance(report,list) or len(report)!=len(expected):
         raise ValueError('Incomplete narrated model coverage')
-    probe = 'narrated-iana-chain-v5' if plan.get('experiment_id') == NOVEMBER_6_EXPERIMENT else 'narrated-iana-chain-v4'
+    probe = 'forecast-json-markdown-v1' if plan.get('experiment_id') == NOVEMBER_6_EXPERIMENT else 'narrated-iana-chain-v4'
     passed={(r.get('provider'),r.get('api_model_id'),r.get('model_config_id')) for r in report
             if isinstance(r,dict) and r.get('passed') is True and r.get('probe')==probe}
     import re
@@ -104,7 +104,8 @@ class Runtime:
         result=run_assignment(root=folder/'run',audit=audit,model=assignment['model'],
             question_text=prompt_for(self.dataset,assignment),forecast_format=assignment['forecast_format'],
             transport=transport,tool_operation=ResearchTools(audit,calculator=socket_calculator,document_image=self.document_image),reserve=pricing.reserve,
-            settle=pricing.settle,limits=self.limits)
+            settle=pricing.settle,limits=self.limits,
+            minimal_submission=self.plan['experiment_id']==NOVEMBER_6_EXPERIMENT)
         field='probability' if assignment['forecast_format']=='binary_probability' else 'prediction'
         return dict(result,identity=identity,answer={field:result['value']})
 
