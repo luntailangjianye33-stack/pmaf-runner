@@ -100,7 +100,8 @@ def prompt_for(dataset, assignment):
         q = dict(q, prompt=q['prompt'].replace(original, rendered))
         return json_bytes({'question':q, 'provided_material':read_json(path),
             'response_protocol':'Submit a result JSON with action="final" and numeric value, plus at least '
-                'one Markdown working note. A note may be sent directly as markdown. '
+                'one Markdown analyst note in English. Treat it like a blank sheet of scratch paper in an exam. '
+                'No summary or particular structure is required. A note may be sent directly as markdown. '
                 'Sources and additional explanations are optional.'}).decode()
     return json_bytes({'question':q,'provided_material':read_json(path),
         'response_protocol':'Use the agent action/final value protocol; the runner maps the final value to probability or prediction.'}).decode()

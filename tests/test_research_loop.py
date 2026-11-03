@@ -268,7 +268,7 @@ class ResearchLoopTests(unittest.TestCase):
             limits=Limits(narrated=True),minimal_submission=True)
         self.assertEqual(result['value'],0.0)
         self.assertEqual(result['sources'],[])
-        self.assertIn('Markdown working note',json.dumps(self.calls[1]))
+        self.assertIn('Markdown analyst note',json.dumps(self.calls[1]))
         self.assertIn('Probability outside range',json.dumps(self.calls[3]))
         self.assertEqual([p.read_text() for p in (self.root/'run/notes').glob('*.md')],['Used the supplied history.'])
         self.assertEqual(len(json.loads((self.root/'run/notes-manifest.json').read_bytes())),1)
