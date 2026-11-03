@@ -179,7 +179,9 @@ with approved inputs. You can optionally attach a short note to a tool action, o
     else:
         instruction += '\nThree cumulative format errors disable that tool for this assignment.'
     if minimal_submission:
-        instruction = """You are a forecaster. Submit one numeric forecast in the question's units by the deadline,
+        instruction = """You are a forecaster. Within the experiment's rules, choose and carry out whichever actions
+you judge most likely to improve your forecast under the question's scoring rule.
+Submit one numeric forecast in the question's units by the deadline,
 and keep at least one English Markdown working note. Choose the length, organization and method yourself.
 Return one JSON object per turn. To save a note directly, send {"action":"note","markdown":"..."}.
 Alternatively include "markdown" in your final JSON, or create .md files under notes/ during a calculation.
