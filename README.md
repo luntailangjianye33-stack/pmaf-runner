@@ -7,6 +7,12 @@
 
 PMAF builds prospective economic forecasting questions and preserves forecasts, official outcomes, and loss records. Python 3.12 is required.
 
+## EU main study, 20 November–22 December 2026
+
+The 32-question EU main study uses a separate frozen dataset and excludes the November preflight sessions. Runner checks the French Agreste and Czech Statistical Office release schedules before opening and preserves evidence for each decision. At release time, it looks for official workbooks and queues their values and actual publication times for reviewed entry via `python -m pmaf.live_outcomes`. Where source identity or early publication remains uncertain, affected questions stay on hold.
+
+The local dataset manifest binds questions, inputs and policy. Activate this study using an external record with the matching manifest hash, verified OSF registration ID and submission time, and acceptance results. Build and inspect the schedule with `python -m pmaf.runtime_plan --dataset DATASET --out PLAN.json`.
+
 ## Current execution scope
 
 The 31 October 2026 operational release connects scheduled dispatch, six provider

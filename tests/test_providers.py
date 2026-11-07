@@ -257,6 +257,23 @@ class Providers(unittest.TestCase):
             self.assertEqual(kwargs["headers"]["Authorization"], "Bearer SECRET")
             self.assertEqual(json.loads(kwargs["body"])["model"], "fixture-model")
 
+    def test_completion_recorder_excludes_provider_reasoning(self):
+        from unittest.mock import Mock
+        wire = self.wire("DeepSeek")
+        body = dict(choices=[dict(finish_reason="stop",
+            message=dict(content='{"value":0.5}', reasoning_content="PRIVATE_MARKER"))])
+        recorder = Mock(secrets=())
+        with patch("http.client.HTTPSConnection") as connect:
+            response = connect.return_value.getresponse.return_value
+            response.status = 200
+            response.getheader.return_value = "req-1"
+            response.read1.side_effect = [json.dumps(body).encode(), b""]
+            HttpTransport(enable_paid_calls=True, recorder=recorder).send(
+                wire, api_key="SECRET", timeout=2)
+        event = recorder.append.call_args
+        self.assertEqual(event.kwargs["artifacts"], {"answer":'{"value":0.5}'})
+        self.assertNotIn("PRIVATE_MARKER", str(recorder.append.call_args_list))
+
     def test_connection_exception_is_uncertain_and_sanitized(self):
         with patch("http.client.HTTPSConnection") as connect:
             connect.return_value.request.side_effect = TimeoutError(

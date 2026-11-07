@@ -7,6 +7,8 @@ from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urljoin,urlsplit
 import uuid
+from .national_releases import (AGRESTE_ARCHIVE, NATIONAL_KINDS, agreste_release_links,
+                                czso_release_url, public_calendar_snapshot, workbook_links)
 from .accounts import digest,json_bytes
 from .configuration import read_json,utc_time
 from .public_research import fetch_public
@@ -30,8 +32,14 @@ def collect_target(dataset,root,target,manifest_sha,*,fetch=fetch_public,clock=n
     if (out/'outcome.json').exists(): return 'resolved'
     folder=out/'acquisitions'/uuid.uuid4().hex;folder.mkdir(parents=True)
     sources=[]
-    def acquire(name,url):
+    def acquire(name,url,*,allowed=None,redact=False):
         raw,mime,route=fetch(url,timeout=45,max_bytes=10*1024*1024)
+        if allowed and any(urlsplit(u).scheme!='https' or urlsplit(u).hostname not in allowed for u in route):
+            raise ValueError('Unofficial document redirect')
+        if redact:
+            import re
+            raw=public_calendar_snapshot(raw)
+            route=[re.split(r'(?:;|%3B)jsessionid', u, flags=re.I)[0] for u in route]
         immutable(folder/name,raw)
         source=dict(url=url,final_url=route[-1],route=route,path=(folder/name).relative_to(out).as_posix(),
                     acquired_at_utc=clock(),sha256=digest(raw),content_type=mime)
@@ -39,9 +47,24 @@ def collect_target(dataset,root,target,manifest_sha,*,fetch=fetch_public,clock=n
         return raw,source
     status='review_required';error=None
     try:
-        raw,index_source=acquire('index.html',target['resolution']['entrypoint'])
-        parser=Links();parser.feed(raw.decode('utf-8'))
-        links=list(dict.fromkeys(urljoin(index_source['final_url'],href) for href in parser.links))
+        kind=target['resolution'].get('kind')
+        if kind in NATIONAL_KINDS:
+            hosts=NATIONAL_KINDS[kind]
+            agreste=kind=='reviewed_manual_agreste_workbook'
+            if agreste:
+                raw,_=acquire('index.html',AGRESTE_ARCHIVE,allowed=hosts,redact=True)
+                issues=agreste_release_links(target,raw)
+            else:
+                issues=[czso_release_url(target['reference_period'])]
+            for i,url in enumerate(issues[:5]):
+                release,source=acquire(f'release-{i}.html',url,allowed=hosts,redact=agreste)
+                for j,document in enumerate(workbook_links(target,release,source['final_url'])[:5]):
+                    acquire(f'release-{i}-workbook-{j}.xlsx',document,allowed=hosts)
+        else:
+            raw,index_source=acquire('index.html',target['resolution']['entrypoint'])
+        if kind not in NATIONAL_KINDS:
+            parser=Links();parser.feed(raw.decode('utf-8'))
+            links=list(dict.fromkeys(urljoin(index_source['final_url'],href) for href in parser.links))
         if target['publisher']=='Eurostat':
             date=utc_time(target['time']['release_utc']).strftime('%d%m%Y')
             links=[url for url in links if '/products-euro-indicators/w/' in url and '-'+date+'-' in url]
@@ -66,7 +89,7 @@ def collect_target(dataset,root,target,manifest_sha,*,fetch=fetch_public,clock=n
                     sources=[source],publication_time_basis='publisher-declared, not earliest-worldwide proof')
                 immutable(out/'outcome.json',json_bytes(record));status='resolved'
             else: status='official_release_not_yet_resolved'
-        else:
+        elif kind not in NATIONAL_KINDS:
             allowed={'assets.publishing.service.gov.uk','economy-finance.ec.europa.eu','ec.europa.eu'}
             documents=[u for u in links if urlsplit(u).hostname in allowed and any(
                 term in u.lower() for term in ('.xlsx','.ods','statistical_annex','.pdf'))]

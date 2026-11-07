@@ -43,6 +43,16 @@ class NativeSearchTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'Prohibited'):
             decode_search(self.wire('DeepSeek'),self.response(data))
 
+    def test_provider_reasoning_is_omitted_from_archived_search_evidence(self):
+        data={'status':'completed','output':[
+            {'type':'reasoning','summary':[{'text':'PRIVATE_MARKER'}]},
+            {'type':'web_search_call','action':{'query':'GDP',
+                'sources':[{'url':'https://ec.europa.eu/data'}]}}]}
+        result=decode_search(self.wire('OpenAI'),self.response(data))
+        self.assertEqual(result['queries'],['GDP'])
+        self.assertEqual(result['source_urls'],['https://ec.europa.eu/data'])
+        self.assertNotIn('PRIVATE_MARKER',json.dumps(result))
+
     def test_provider_metadata_extracts_sources(self):
         source={'url':'https://ec.europa.eu/data'}
         fixtures={

@@ -52,8 +52,20 @@ def search_request(model, query, output_tokens=1024):
     return WireRequest(provider, name, SEARCH_ENDPOINTS.get(provider, wire.url), body)
 
 
+def public_search_fields(value):
+    """Drop provider reasoning blocks and thought signatures before storing search evidence."""
+    if isinstance(value, list):
+        return [public_search_fields(item) for item in value if not (
+            isinstance(item, dict) and (item.get('thought') is True or
+                item.get('type') in ('reasoning','thinking','redacted_thinking')))]
+    if isinstance(value, dict):
+        return {key:public_search_fields(child) for key,child in value.items()
+                if key not in ('reasoning_content','reasoning','thinking','thoughtSignature','thought_signature')}
+    return value
+
+
 def decode_search(wire, response):
-    """Preserve all returned packets; only structured source fields count as evidence."""
+    """Preserve returned public search evidence and structured source fields."""
     if response.status != 200:
         raise ValueError('Native search HTTP failure')
     raw = response.raw.decode('utf-8')
@@ -102,15 +114,15 @@ def decode_search(wire, response):
     if not urls:
         raise ValueError('No verifiable native search sources; review required')
     return {'provider':wire.provider,'model':wire.model,'queries':queries,
-            'source_urls':list(dict.fromkeys(urls)), 'provider_packets':packets,
+            'source_urls':list(dict.fromkeys(urls)), 'provider_packets':public_search_fields(packets),
             'visibility':'returned evidence only; provider internal browsing unavailable'}
 
 
 def delivered_evidence(evidence):
     """Join Qwen's incremental text and deduplicate repeated source metadata.
 
-    The full stream remains in the flight recorder. No text is truncated; hidden
-    reasoning and transport counters are not source evidence or model input.
+    The flight recorder keeps the public search packets. The model receives
+    the joined text and source metadata.
     """
     if evidence['provider'] != 'Alibaba Cloud':
         return evidence

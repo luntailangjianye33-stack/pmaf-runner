@@ -14,6 +14,11 @@ from urllib.parse import urljoin,urlsplit
 from .live_collection import Links
 from .tabular import read_target
 import uuid
+from .national_releases import (
+    AGRESTE_CALENDAR, AGRESTE_HOSTS, AGRESTE_LISTING, CZSO_ARCHIVE, CZSO_HOSTS,
+    agreste_listing_status, agreste_schedule_matches, czso_latest_announcement_matches,
+    czso_policy_matches, czso_release_url, public_calendar_snapshot, workbook_links,
+)
 from .accounts import digest,json_bytes
 from .configuration import read_json,loads,utc_time
 from .public_research import fetch_public
@@ -100,8 +105,19 @@ def check_target(dataset,root,target,questions,manifest_sha,*,fetch=fetch_public
     folder=Path(root)/'preflight-evidence'/target['target_id']/uuid.uuid4().hex
     folder.mkdir(parents=True)
     files={};reason='manual_source_review_required'
-    def acquire(name,url):
-        raw,mime,route=fetch(url,max_bytes=10*1024*1024,timeout=45)
+    def acquire(name,url,*,allow_missing=False,redact=False,allowed=None):
+        try:
+            raw,mime,route=fetch(url,max_bytes=10*1024*1024,timeout=15 if allowed else 45)
+        except ValueError as exc:
+            if not allow_missing or str(exc) != 'Source HTTP status 404':
+                raise
+            raw,mime,route=json_bytes({'requested_url':url,'http_status':404}), 'application/json', [url]
+        if allowed and any(urlsplit(u).scheme!='https' or urlsplit(u).hostname not in allowed for u in route):
+            raise ValueError('Unofficial source redirect')
+        if redact:
+            raw=public_calendar_snapshot(raw)
+            # Some public pages issue a transient JSF session in redirect paths.
+            route=[re.split(r'(?:;|%3B)jsessionid', u, flags=re.I)[0] for u in route]
         immutable(folder/name,raw);files[name]=digest(raw)
         immutable(folder/(name+'.provenance.json'),json_bytes(dict(url=url,route=route,
             acquired_at_utc=clock(),sha256=files[name],content_type=mime)))
@@ -138,6 +154,33 @@ def check_target(dataset,root,target,questions,manifest_sha,*,fetch=fetch_public
             acquire('index.html',target['resolution']['entrypoint'])
             data=loads(acquire('statistics.json',target['source_url']).decode('utf-8'))
             reason=reason or statistics_decision(target,data)
+        elif target.get('resolution',{}).get('kind') == 'reviewed_manual_agreste_workbook':
+            current=acquire('calendar.html',AGRESTE_CALENDAR,redact=True,allowed=AGRESTE_HOSTS)
+            listing=acquire('index.html',AGRESTE_LISTING,redact=True,allowed=AGRESTE_HOSTS)
+            previous=target['resolution']['example_release_url']
+            known=acquire('known-issue.html',previous,redact=True,allowed=AGRESTE_HOSTS)
+            if not agreste_schedule_matches(target,current):
+                reason='agreste_schedule_missing_or_changed'
+            elif len(workbook_links(target,known,previous)) != 1:
+                reason='agreste_source_layout_changed'
+            else: reason=agreste_listing_status(target,listing)
+        elif target.get('resolution',{}).get('kind') == 'reviewed_manual_czso_first_release_annex':
+            calendar_path='evidence/czso/release_calendar.pdf'
+            expected=read_json(Path(dataset)/'manifest.json')['files'][calendar_path]
+            pdf=acquire('calendar.pdf',target['calendar_url'],allowed=CZSO_HOSTS)
+            policy=acquire('time-policy.html','https://csu.gov.cz/providing-of-news-releases',allowed=CZSO_HOSTS)
+            acquire('archive.html',CZSO_ARCHIVE,allowed=CZSO_HOSTS)
+            release=acquire('target-status.json',czso_release_url(target['reference_period']),allow_missing=True,allowed=CZSO_HOSTS)
+            y,m=map(int,target['reference_period'].split('-'))
+            previous=f'{y if m>1 else y-1}-{m-1 if m>1 else 12:02}'
+            latest=acquire('preceding-issue.html',czso_release_url(previous),allowed=CZSO_HOSTS)
+            if not czso_policy_matches(target,pdf,policy,expected):
+                reason='czso_schedule_or_policy_changed'
+            elif not release.startswith(b'{') or loads(release).get('http_status') != 404:
+                reason='target_release_already_available'
+            elif not czso_latest_announcement_matches(target,latest):
+                reason='czso_next_release_missing_or_changed'
+            else: reason=None
         else: reason='unsupported_publisher'
     except Exception as exc:
         reason='source_check_failed:'+type(exc).__name__

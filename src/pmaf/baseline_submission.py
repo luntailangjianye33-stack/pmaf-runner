@@ -18,7 +18,7 @@ def now():
     return datetime.now(timezone.utc).isoformat()
 
 
-def submit_due(dataset, output, expected_manifest_sha256, *, preflight=None):
+def submit_due(dataset, output, expected_manifest_sha256, *, preflight=None, activation=None):
     root, out = Path(dataset).resolve(), Path(output).resolve()
     if out.is_relative_to(root):
         raise ValueError('Submission output must be outside the dataset')
@@ -31,10 +31,20 @@ def submit_due(dataset, output, expected_manifest_sha256, *, preflight=None):
     config = read_json(root / 'experiment.json')
     readiness = read_json(root / 'readiness.json')
     questions = read_json(root / 'questions.json')
-    if not (manifest.get('formal_freeze') is True and config.get('formal_freeze') is True
-            and readiness.get('eligible') == len(questions) and readiness.get('held') == 0):
-        raise ValueError('Baseline submission requires an accepted, formally frozen dataset')
-    frozen = utc_time(manifest['frozen_at_utc'])
+    from .runtime_plan import EU_MAIN_EXPERIMENT
+    if config.get('experiment_id') == EU_MAIN_EXPERIMENT:
+        from .live_dispatch import verify_eu_registration
+        if not activation or activation.get('dataset_manifest_sha256') != expected_manifest_sha256 or activation.get('acceptance_passed') is not True or preflight is None:
+            raise ValueError('EU baseline submission requires verified activation and pre-opening checks')
+        first_opening=min(utc_time(q['time']['presentation_utc']) for q in questions)
+        verify_eu_registration(manifest,config,activation,first_opening)
+        frozen = utc_time(manifest['content_frozen_at_utc'])
+    else:
+        if not (manifest.get('formal_freeze') is True and config.get('formal_freeze') is True):
+            raise ValueError('Baseline submission requires an accepted, formally frozen dataset')
+        frozen = utc_time(manifest['frozen_at_utc'])
+    if readiness.get('eligible') != len(questions) or readiness.get('held') != 0:
+        raise ValueError('Baseline submission requires eligible questions')
     start, end = utc_time(config['start_utc']), utc_time(config['end_utc'])
     repeats = config['repetitions_planned']
     if type(repeats) is not int or repeats < 1:

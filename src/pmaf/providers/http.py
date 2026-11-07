@@ -8,7 +8,7 @@ import uuid
 from urllib.parse import urlsplit
 
 from ..accounts import json_bytes
-from .protocol import endpoint
+from .protocol import endpoint, parse_reply
 
 
 @dataclass(frozen=True)
@@ -41,7 +41,8 @@ class HttpTransport:
         if not self.enable_paid_calls:
             raise ValueError("Paid network calls are disabled")
         from ..native_search import SEARCH_ENDPOINTS
-        if wire.url not in (endpoint(wire.provider, wire.model), SEARCH_ENDPOINTS.get(wire.provider)):
+        completion = wire.url == endpoint(wire.provider, wire.model)
+        if not completion and wire.url != SEARCH_ENDPOINTS.get(wire.provider):
             raise ValueError("Unapproved API endpoint")
         if self.key_source is not None:
             if api_key is not None:
@@ -130,18 +131,23 @@ class HttpTransport:
                     )
             result = HttpResult(status, b"".join(chunks), request_id)
             if self.recorder is not None:
+                recorded = {'status':status, 'request_id':request_id,
+                            'elapsed_seconds':time.monotonic()-started, 'bytes':len(result.raw)}
+                if completion:
+                    reply = parse_reply(wire, result)
+                    recorded.update(finish_reason=reply.finish_reason, error=reply.error, usage=reply.usage)
+                    artifacts = {'answer':reply.answer} if reply.answer else {}
+                else:
+                    artifacts = {}
                 self.recorder.append('model_response', correlation_id=correlation_id,
-                    data={'status':status, 'request_id':request_id,
-                          'elapsed_seconds':time.monotonic()-started,
-                          'bytes':len(result.raw)},
-                    artifacts={'response_body':result.raw.decode('utf-8',errors='replace')})
+                    data=recorded, artifacts=artifacts)
             return result
         except TransportFailure as failure:
             if self.recorder is not None:
                 self.recorder.append('error',correlation_id=correlation_id,
                     data={'code':failure.code, 'status':status,
                           'elapsed_seconds':time.monotonic()-started},
-                    artifacts={'partial_response':failure.partial.decode('utf-8',errors='replace')})
+                    artifacts={'partial_response_bytes':str(len(failure.partial))})
             raise
         except (OSError, http.client.HTTPException) as failure:
             if isinstance(failure, http.client.IncompleteRead) and failure.partial:
@@ -150,7 +156,7 @@ class HttpTransport:
                 self.recorder.append('error',correlation_id=correlation_id,
                     data={'code':'delivery_uncertain', 'status':status,
                           'elapsed_seconds':time.monotonic()-started},
-                    artifacts={'partial_response':b''.join(chunks).decode('utf-8',errors='replace')})
+                    artifacts={'partial_response_bytes':str(sum(map(len,chunks)))})
             raise TransportFailure(
                 "delivery_uncertain",
                 partial=b"".join(chunks),

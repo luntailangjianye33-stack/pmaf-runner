@@ -2,9 +2,10 @@
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
+import re
 from .accounts import digest,json_bytes
 from .configuration import read_json,utc_time
-from .runtime_plan import build_plan,prompt_for
+from .runtime_plan import EU_MAIN_EXPERIMENT,build_plan,prompt_for
 from .scheduler import RunnerLock
 from .store import immutable
 
@@ -87,14 +88,35 @@ def dispatch_tick(plan, root, execute, *, clock=now, workers=72, executor=None, 
     return counts
 
 
+def verify_eu_registration(manifest,config,activation,first_opening):
+    """Bind the operator's verified OSF receipt without rewriting frozen files."""
+    if not all(item.get('content_frozen') is True for item in (manifest,config)):
+        raise ValueError('EU study question content is not frozen')
+    registration=activation.get('osf_registration',{})
+    if not isinstance(registration,dict) or not re.fullmatch(r'[a-z0-9]{5}',registration.get('id','')):
+        raise ValueError('A verified OSF registration ID is required')
+    if registration.get('dataset_manifest_sha256') != activation.get('dataset_manifest_sha256'):
+        raise ValueError('OSF registration references another dataset')
+    sealed=utc_time(manifest['content_frozen_at_utc'])
+    registered=utc_time(registration['submitted_at_utc'])
+    activated=utc_time(activation['frozen_at_utc'])
+    if not sealed <= registered <= activated < utc_time(first_opening):
+        raise ValueError('OSF registration chronology is invalid')
+
+
 def verify_activation(dataset, activation):
     """Validate the explicit frozen release, rather than bypassing HOLD flags."""
     root=Path(dataset)
-    for filename in ('manifest.json','experiment.json'):
-        data=read_json(root/filename)
-        if data.get('formal_freeze') is not True or data.get('dispatch_enabled') is not True:
-            raise ValueError('Dataset is not formally activated')
+    manifest=read_json(root/'manifest.json')
+    config=read_json(root/'experiment.json')
+    if config.get('experiment_id') != EU_MAIN_EXPERIMENT and any(
+        item.get('formal_freeze') is not True or item.get('dispatch_enabled') is not True
+        for item in (manifest,config)
+    ):
+        raise ValueError('Dataset is not formally activated')
     plan=build_plan(root)
+    if config.get('experiment_id') == EU_MAIN_EXPERIMENT:
+        verify_eu_registration(manifest,config,activation,plan['first_opening_utc'])
     if activation.get('dataset_manifest_sha256')!=plan['dataset_manifest_sha256']:
         raise ValueError('Activation references another dataset')
     if activation.get('acceptance_passed') is not True:

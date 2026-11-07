@@ -28,11 +28,14 @@ def validate_outcome(dataset,question,folder,manifest_sha,stamp):
         raise ValueError('Outcome requires a reviewed exact source location')
     if not utc_time(record['initial_publication_utc'])<=utc_time(record['resolved_at_utc'])<=utc_time(stamp):
         raise ValueError('Invalid outcome chronology')
+    from .national_releases import NATIONAL_KINDS
+    from urllib.parse import urlsplit
+    kind=target.get('resolution',{}).get('kind')
+    allowed=NATIONAL_KINDS.get(kind,{'ec.europa.eu','economy-finance.ec.europa.eu',
+                                    'www.gov.uk','assets.publishing.service.gov.uk'})
     for source in record['sources']:
-        from urllib.parse import urlsplit
-        host=urlsplit(source['url']).hostname
-        allowed={'ec.europa.eu','economy-finance.ec.europa.eu','www.gov.uk','assets.publishing.service.gov.uk'}
-        if urlsplit(source['url']).scheme!='https' or host not in allowed:
+        urls=(source['url'],source.get('final_url',source['url']))
+        if any(urlsplit(url).scheme!='https' or urlsplit(url).hostname not in allowed for url in urls):
             raise ValueError('Outcome source must be an approved official source')
         path=(folder/source['path']).resolve()
         if not path.is_relative_to(folder) or digest(path.read_bytes())!=source['sha256']:

@@ -52,7 +52,7 @@ class RuntimePlan(unittest.TestCase):
             self.assertNotIn(wording,payload['question']['prompt'])
             self.assertIn('in the final action value',payload['question']['prompt'])
             self.assertIn('action="final"',payload['response_protocol'])
-            self.assertIn('Markdown analyst note',payload['response_protocol'])
+            self.assertIn('one sentence stating the main reason',payload['response_protocol'])
             self.assertEqual(original,path.read_bytes())
 
     def test_november_6_cannot_start_with_default_or_explicit_legacy_mode(self):

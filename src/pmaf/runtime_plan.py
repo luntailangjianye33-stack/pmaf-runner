@@ -12,6 +12,8 @@ from .store import immutable
 # This registered experiment requires the narrated interface even if a legacy
 # runtime configuration is supplied. Older releases keep their original contract.
 NOVEMBER_6_EXPERIMENT = 'pmaf_multidomain_32_20261106'
+EU_MAIN_EXPERIMENT = 'pmaf_eu_multidomain_32_20261120'
+MINIMAL_NOTE_EXPERIMENTS = {NOVEMBER_6_EXPERIMENT, EU_MAIN_EXPERIMENT}
 FINAL_VALUE_WORDING = {
     'binary_probability': (
         'Return one JSON object with a probability field between 0 and 1.',
@@ -93,16 +95,15 @@ def prompt_for(dataset, assignment):
     if not path.is_relative_to(root): raise ValueError('Unsafe material path')
     material=path.read_bytes()
     if digest(material)!=assignment['material_sha256']: raise ValueError('Material changed')
-    if assignment['experiment_id'] == NOVEMBER_6_EXPERIMENT:
+    if assignment['experiment_id'] in MINIMAL_NOTE_EXPERIMENTS:
         original, rendered = FINAL_VALUE_WORDING[q['forecast_format']]
         if q['prompt'].count(original) != 1:
-            raise ValueError('Unexpected registered submission wording')
+            raise ValueError('Unexpected frozen submission wording')
         q = dict(q, prompt=q['prompt'].replace(original, rendered))
         return json_bytes({'question':q, 'provided_material':read_json(path),
-            'response_protocol':'Submit a result JSON with action="final" and numeric value, plus at least '
-                'one Markdown analyst note in English. Treat it like a blank sheet of scratch paper in an exam. '
-                'No summary or particular structure is required. A note may be sent directly as markdown. '
-                'Sources and additional explanations are optional.'}).decode()
+            'response_protocol':'Submit a result JSON with action="final" and numeric value, plus '
+                'a Markdown analyst note in English with one sentence stating the main reason for the forecast. '
+                'The note may be sent directly as markdown. Sources are optional.'}).decode()
     return json_bytes({'question':q,'provided_material':read_json(path),
         'response_protocol':'Use the agent action/final value protocol; the runner maps the final value to probability or prediction.'}).decode()
 

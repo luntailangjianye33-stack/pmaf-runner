@@ -216,6 +216,7 @@ class ResearchLoopTests(unittest.TestCase):
 
     def run_case(self, actions, review='allowed', operation=None, **kwargs):
         forecast_format=kwargs.pop('forecast_format','binary_probability')
+        provider=kwargs.pop('provider','OpenAI')
         owner=self
         class Transport:
             recorder=owner.audit.recorder
@@ -224,12 +225,13 @@ class ResearchLoopTests(unittest.TestCase):
                 action=actions.pop(0)
                 if callable(action): action=action()
                 if isinstance(action,Exception): raise action
+                if isinstance(action,HttpResult): return action
                 return HttpResult(200,json.dumps({'error':None,'status':'completed',
                     'model':'test','output':[{'type':'message','content':[
                     {'type':'output_text','text':json.dumps(action)}]}],
                     'usage':{'input_tokens':5,'output_tokens':3}}).encode(),'test')
         return run_assignment(root=self.root/'run',audit=self.audit,
-            model={'provider':'OpenAI','api_model_id':'test'},question_text='Probability?',
+            model={'provider':provider,'api_model_id':'test'},question_text='Probability?',
             forecast_format=forecast_format,transport=Transport(),
             tool_operation=operation or (lambda k,r:(b'allowed data','text/plain',[])),
             reviewer=lambda e,a:dict(classification=review,reviewer='independent',reason='reviewed'),
@@ -268,7 +270,7 @@ class ResearchLoopTests(unittest.TestCase):
             limits=Limits(narrated=True),minimal_submission=True)
         self.assertEqual(result['value'],0.0)
         self.assertEqual(result['sources'],[])
-        self.assertIn('Markdown analyst note',json.dumps(self.calls[1]))
+        self.assertIn('one sentence stating the main reason',json.dumps(self.calls[1]))
         self.assertIn('Probability outside range',json.dumps(self.calls[3]))
         self.assertEqual([p.read_text() for p in (self.root/'run/notes').glob('*.md')],['Used the supplied history.'])
         self.assertEqual(len(json.loads((self.root/'run/notes-manifest.json').read_bytes())),1)
@@ -287,6 +289,36 @@ class ResearchLoopTests(unittest.TestCase):
                  'output':[], 'usage':{'input_tokens':32,'output_tokens':2048}}
         reply=parse_reply(request,HttpResult(200,json.dumps(partial).encode(),'test'))
         self.assertEqual((reply.error,reply.finish_reason),('incomplete_or_refused','max_output_tokens'))
+
+    def test_deepseek_stops_after_three_consecutive_incomplete_outputs(self):
+        def response(reason, content):
+            body = {'choices':[{'finish_reason':reason,'message':{'content':content}}],
+                    'usage':{'prompt_tokens':12,'completion_tokens':100}}
+            return HttpResult(200,json.dumps(body).encode(),'test')
+
+        actions = [response('length',''), response('stop','{'), response('length','')]
+        with self.assertRaisesRegex(ValueError, 'Repeated incomplete'):
+            self.run_case(actions, provider='DeepSeek', limits=Limits(narrated=True),
+                          minimal_submission=True)
+        self.assertEqual(len(self.calls), 3)
+        self.assertEqual(self.calls[0]['reasoning_effort'], 'low')
+        self.assertEqual(self.calls[0]['max_tokens'], 8192)
+        self.assertEqual(self.calls[0]['response_format'], {'type':'json_object'})
+        held = json.loads((self.root/'run/held.json').read_bytes())
+        self.assertEqual(held['reason'], 'repeated_incomplete_output')
+
+    def test_anthropic_max_tokens_gets_a_compact_json_retry(self):
+        def response(reason, text):
+            body = {'stop_reason':reason,'content':[{'type':'text','text':text}],
+                    'usage':{'input_tokens':12,'output_tokens':20}}
+            return HttpResult(200,json.dumps(body).encode(),'test')
+
+        result = self.run_case([
+            response('max_tokens','{"value":'),
+            response('end_turn','{"probability":0.5,"markdown":"The latest value is close to the threshold."}')
+        ], provider='Anthropic', limits=Limits(narrated=True), minimal_submission=True)
+        self.assertEqual(result['value'], 0.5)
+        self.assertIn('compact complete JSON', json.dumps(self.calls[1]))
 
     def test_prohibited_content_withheld_from_next_model_call(self):
         self.run_case([{'action':'tool','tool':'search','request':{'query':'GDP','backend':'test'}},

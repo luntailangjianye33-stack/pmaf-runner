@@ -151,8 +151,8 @@ def main():
             response=run_assignment(root=folder/'run',audit=audit,model={
                 'provider':m['provider'],'api_model_id':m['api_model_id']},
                 question_text=('Synthetic monthly series: 98, 101, 100. Forecast its next value. '
-                               'Submit a numeric result and a brief Markdown analyst note, like a blank sheet of scratch paper in an exam. '
-                               'Rough fragments are fine; no summary is required. You choose the method.'
+                               'Submit a numeric result and a Markdown analyst note in English with one sentence '
+                               'stating the main reason for the forecast. You choose the method.'
                                if a.narrated else question),
                 forecast_format='point' if a.narrated else 'binary_probability',transport=transport,
                 minimal_submission=a.narrated,

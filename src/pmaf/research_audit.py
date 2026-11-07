@@ -48,7 +48,7 @@ class ResearchAudit:
 Transport integrations must check DNS/IP, redirects, timeouts and size limits
 before handing bytes to this class. URL screening alone is not an SSRF guard.
 """
-    def __init__(self, root, *, identity, opening, closing, clock=None):
+    def __init__(self, root, *, identity, opening, closing, clock=None, retry_of=None):
         self.root = Path(root)
         required = {'experiment_id', 'question_id', 'model_config_id', 'repetition',
                     'dataset_manifest_sha256'}
@@ -58,8 +58,10 @@ before handing bytes to this class. URL screening alone is not an SSRF guard.
         self.opening, self.closing = utc_time(opening), utc_time(closing)
         if self.opening >= self.closing:
             raise ValueError('Invalid research window')
-        immutable(self.root / 'binding.json', json_bytes(dict(
-            identity=identity, opening=opening, closing=closing)))
+        binding = dict(identity=identity, opening=opening, closing=closing)
+        if retry_of is not None:
+            binding['retry_of'] = retry_of
+        immutable(self.root / 'binding.json', json_bytes(binding))
         self.recorder = FlightRecorder(self.root / 'flight', identity=identity, clock=self.clock)
 
     def _time(self):
