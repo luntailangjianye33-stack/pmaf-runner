@@ -13,6 +13,7 @@ from .configuration import load_experiment, read_json, utc_time
 from .resolve import accounts_for_experiment, load_outcome, now_utc
 from .score import score_run
 from .store import Store, IntegrityError
+from .aggregate import summarize
 
 
 def seconds(later, earlier):
@@ -273,6 +274,9 @@ def analyze(experiment, *, workers_stopped=False, as_of_utc=None):
             store.path("analysis/scores.csv"), content.getvalue().encode("utf-8-sig")
         )
         replace_export(store.path("analysis/summary.json"), json_bytes(summary))
+        cutoff = min(utc_time(now), utc_time(config["schedule"]["operating_end_utc"]))
+        replace_export(store.path("analysis/comparison.json"), json_bytes(
+            summarize(rows, deadline_utc=cutoff.isoformat())))
         return summary
     finally:
         store.close()

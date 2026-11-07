@@ -173,7 +173,7 @@
       ],
       "properties": {
         "field": {
-          "const": "value"
+            "enum": ["value", "probability", "prediction"]
         },
         "type": {
           "const": "finite_number"

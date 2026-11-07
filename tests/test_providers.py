@@ -15,6 +15,16 @@ PROVIDERS = ["OpenAI", "Anthropic", "Google", "DeepSeek", "Alibaba Cloud"]
 
 
 class Providers(unittest.TestCase):
+    def test_successful_response_accepts_explicit_null_error(self):
+        body = {'error': None, 'status': 'completed', 'model': 'fixture-model',
+                'output': [{'type': 'message', 'content': [{'type': 'output_text', 'text': 'OK'}]}],
+                'usage': {'input_tokens': 24, 'output_tokens': 5}}
+        reply = parse_reply(self.wire(), self.result(body))
+        self.assertIsNone(reply.error)
+        self.assertEqual(reply.answer, 'OK')
+        body['error'] = {'code': 'server_error'}
+        self.assertEqual(parse_reply(self.wire(), self.result(body)).error, 'invalid_provider_response')
+
     def wire(self, provider="OpenAI", **kwargs):
         return build_request(provider, "fixture-model", MESSAGES, 256, kwargs)
 
@@ -246,6 +256,23 @@ class Providers(unittest.TestCase):
             self.assertEqual(args[:2], ("POST", "/v1/responses"))
             self.assertEqual(kwargs["headers"]["Authorization"], "Bearer SECRET")
             self.assertEqual(json.loads(kwargs["body"])["model"], "fixture-model")
+
+    def test_completion_recorder_excludes_provider_reasoning(self):
+        from unittest.mock import Mock
+        wire = self.wire("DeepSeek")
+        body = dict(choices=[dict(finish_reason="stop",
+            message=dict(content='{"value":0.5}', reasoning_content="PRIVATE_MARKER"))])
+        recorder = Mock(secrets=())
+        with patch("http.client.HTTPSConnection") as connect:
+            response = connect.return_value.getresponse.return_value
+            response.status = 200
+            response.getheader.return_value = "req-1"
+            response.read1.side_effect = [json.dumps(body).encode(), b""]
+            HttpTransport(enable_paid_calls=True, recorder=recorder).send(
+                wire, api_key="SECRET", timeout=2)
+        event = recorder.append.call_args
+        self.assertEqual(event.kwargs["artifacts"], {"answer":'{"value":0.5}'})
+        self.assertNotIn("PRIVATE_MARKER", str(recorder.append.call_args_list))
 
     def test_connection_exception_is_uncertain_and_sanitized(self):
         with patch("http.client.HTTPSConnection") as connect:

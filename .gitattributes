@@ -1,1 +1,4 @@
 * text=auto eol=lf
+# Preserve accepted runtime bytes for comparison with the frozen VM manifest.
+src/** -text
+schemas/** -text

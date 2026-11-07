@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "pmaf-qb-prototype"
 version = "0.8.1"
 requires-python = ">=3.12,<3.13"
-dependencies = ["jsonschema==4.25.0", "tzdata==2025.2"]
+dependencies = ["jsonschema==4.25.0", "tzdata==2025.2", "defusedxml==0.7.1"]
 
 [tool.setuptools]
 packages = ["pmaf", "pmaf.providers", "pmaf_schemas"]
