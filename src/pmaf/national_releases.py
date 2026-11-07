@@ -1,6 +1,10 @@
 """Official-source checks and workbook discovery for Agreste and CZSO."""
 
 import calendar
+import csv
+from io import BytesIO, TextIOWrapper
+import math
+from zipfile import ZipFile
 from datetime import datetime
 from html import unescape
 from html.parser import HTMLParser
@@ -18,13 +22,15 @@ AGRESTE_CALENDAR = ('https://agreste.agriculture.gouv.fr/agreste-web/statisticon
 AGRESTE_ARCHIVE = 'https://www.agreste.agriculture.gouv.fr/agreste-web/'
 AGRESTE_LISTING = ('https://agreste.agriculture.gouv.fr/agreste-web/disaron/!searchurl/'
                    '3ff250f3-bff8-4e29-992e-196fb31f3c78/search/')
+AGRESTE_SERIES = ('https://agreste.agriculture.gouv.fr/agreste-web/download/'
+                  'publication/publie/GROSANIMAUX/FDS_GROSANIMAUX.zip')
 CZSO_ARCHIVE = 'https://csu.gov.cz/news_releases_archive'
 NATIONAL_KINDS = {
     'reviewed_manual_agreste_workbook': AGRESTE_HOSTS,
     'reviewed_manual_czso_first_release_annex': CZSO_HOSTS,
 }
-FRENCH_MONTHS = ('janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet',
-                 'août', 'septembre', 'octobre', 'novembre', 'décembre')
+FRENCH_MONTHS = ('janvier', 'fﾃｩvrier', 'mars', 'avril', 'mai', 'juin', 'juillet',
+                 'aoﾃｻt', 'septembre', 'octobre', 'novembre', 'dﾃｩcembre')
 
 
 def plain(raw):
@@ -106,6 +112,40 @@ def agreste_schedule_matches(target, raw):
     rows = re.findall(r'(\d{2}/\d{2}/\d{2})\s+Animaux de boucherie\s*.\s*'
                       + agreste_topic(target) + rf'\s+Abattages en {FRENCH_MONTHS[m - 1]} {y}\b', text)
     return rows == [expected.strftime('%d/%m/%y')] and expected.strftime('%Hh%M') in text
+
+
+def agreste_series_status(target, raw):
+    year, month = map(int, target['reference_period'].split('-'))
+    species = {'Bovins': '1.11.2', 'Porcins': '2.11'}[agreste_topic(target)]
+    filename = f'FDS_GROSANIMAUX_{year}.csv'
+    required = {'ANNREF', 'GEOGRAPHIE', 'N027_MOD', 'N053_MOD', 'N405_MOD', 'VALEUR'}
+    with ZipFile(BytesIO(raw)) as archive:
+        if archive.namelist().count(filename) != 1 or archive.getinfo(filename).file_size > 4 * 1024 * 1024:
+            raise ValueError('Agreste annual file missing, ambiguous, or oversized')
+        with archive.open(filename) as entry:
+            reader = csv.DictReader(TextIOWrapper(entry, encoding='utf-8-sig'), delimiter=';')
+            if not required <= set(reader.fieldnames or ()):
+                raise ValueError('Agreste monthly series columns changed')
+            periods = []
+            for row in reader:
+                if (row['ANNREF'], row['GEOGRAPHIE'], row['N027_MOD'], row['N405_MOD']) != (
+                    str(year), 'FR', '010.15.02', species
+                ):
+                    continue
+                period = re.fullmatch(r'0\.(0[1-9]|1[0-2])', row['N053_MOD'])
+                if not period or not row['VALEUR'].strip():
+                    continue
+                try:
+                    value = float(row['VALEUR'].replace(',', '.'))
+                except ValueError:
+                    continue
+                if math.isfinite(value):
+                    periods.append(int(period[1]))
+    if any(p >= month for p in periods):
+        return 'target_or_later_value_already_available'
+    if not periods:
+        return 'agreste_exact_series_missing'
+    return None
 
 
 def czso_release_url(period):

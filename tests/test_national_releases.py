@@ -1,3 +1,5 @@
+from io import BytesIO
+from zipfile import ZipFile
 import tempfile
 import unittest
 from pathlib import Path
@@ -8,7 +10,7 @@ from pmaf.live_collection import collect_target
 from pmaf.live_dispatch import verify_eu_registration
 from pmaf.live_outcomes import validate_outcome
 from pmaf.live_preflight import check_target
-from pmaf.national_releases import AGRESTE_CALENDAR, AGRESTE_LISTING, czso_release_url
+from pmaf.national_releases import AGRESTE_CALENDAR, AGRESTE_LISTING, AGRESTE_SERIES, czso_release_url
 
 STAMP = '2026-12-11T08:56:00+00:00'
 MANIFEST = 'a' * 64
@@ -24,7 +26,15 @@ class NationalReleaseTests(unittest.TestCase):
                                      'example_release_url': previous},
                       'time': {'release_utc': '2026-12-18T09:00:00+00:00'}}
             workbook = b'<a href="/agreste-web/download/publication/publie/IraAbo26141/DonneesPorcins.xlsx">XLSX</a>'
+            def archive(month):
+                file = BytesIO()
+                with ZipFile(file, 'w') as z:
+                    z.writestr('FDS_GROSANIMAUX_2026.csv',
+                        'ANNREF;GEOGRAPHIE;N027_MOD;N053_MOD;N405_MOD;VALEUR\n'
+                        f'2026;FR;010.15.02;0.{month};2.11;1800000\n')
+                return file.getvalue()
             responses = {
+                AGRESTE_SERIES: archive(10),
                 AGRESTE_CALENDAR: b'10h00 18/12/26 Animaux de boucherie &ndash; Porcins Abattages en novembre 2026',
                 AGRESTE_LISTING: b'<a href="#">Porcins. En octobre 2026, hausse</a>',
                 previous: workbook,
@@ -36,6 +46,9 @@ class NationalReleaseTests(unittest.TestCase):
                 return check_target(temp,temp,target,[{'question_id':'q'}],MANIFEST,fetch=fetch,clock=lambda:STAMP)
 
             self.assertIsNone(check())
+            responses[AGRESTE_SERIES] = archive(11)
+            self.assertEqual(check(),'target_or_later_value_already_available')
+            responses[AGRESTE_SERIES] = archive(10)
             responses[AGRESTE_LISTING] = b'<a href="#">Porcins. En novembre 2026, hausse</a>'
             self.assertEqual(check(),'target_release_already_listed')
             self.assertEqual(read_json(Path(temp)/'preflight/q/decision.json')['status'],'HOLD')

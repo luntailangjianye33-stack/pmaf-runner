@@ -15,8 +15,8 @@ from .live_collection import Links
 from .tabular import read_target
 import uuid
 from .national_releases import (
-    AGRESTE_CALENDAR, AGRESTE_HOSTS, AGRESTE_LISTING, CZSO_ARCHIVE, CZSO_HOSTS,
-    agreste_listing_status, agreste_schedule_matches, czso_latest_announcement_matches,
+    AGRESTE_CALENDAR, AGRESTE_HOSTS, AGRESTE_LISTING, AGRESTE_SERIES, CZSO_ARCHIVE, CZSO_HOSTS,
+    agreste_listing_status, agreste_schedule_matches, agreste_series_status, czso_latest_announcement_matches,
     czso_policy_matches, czso_release_url, public_calendar_snapshot, workbook_links,
 )
 from .accounts import digest,json_bytes
@@ -163,7 +163,11 @@ def check_target(dataset,root,target,questions,manifest_sha,*,fetch=fetch_public
                 reason='agreste_schedule_missing_or_changed'
             elif len(workbook_links(target,known,previous)) != 1:
                 reason='agreste_source_layout_changed'
-            else: reason=agreste_listing_status(target,listing)
+            else:
+                reason=agreste_listing_status(target,listing)
+                if reason is None:
+                    archive=acquire('statistics.zip',AGRESTE_SERIES,allowed=AGRESTE_HOSTS)
+                    reason=agreste_series_status(target,archive)
         elif target.get('resolution',{}).get('kind') == 'reviewed_manual_czso_first_release_annex':
             calendar_path='evidence/czso/release_calendar.pdf'
             expected=read_json(Path(dataset)/'manifest.json')['files'][calendar_path]
