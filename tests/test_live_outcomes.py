@@ -7,6 +7,34 @@ from pmaf.live_outcomes import export_scores, score_submission
 
 
 class LiveScoring(unittest.TestCase):
+    def test_csv_exports_mixed_unresolved_and_scored_rows(self):
+        import csv
+        from unittest.mock import patch
+        with TemporaryDirectory() as temp:
+            root=Path(temp); dataset=root/'dataset'; dataset.mkdir()
+            questions=[dict(self.q,question_id='q1',target_id='t1'),
+                       dict(self.q,question_id='q2',target_id='t2')]
+            (dataset/'questions.json').write_bytes(json_bytes(questions))
+            (dataset/'experiment.json').write_bytes(json_bytes(dict(repetitions_planned=1,
+                end_utc='2026-12-08T00:00:00Z')))
+            assignments=[dict(question_id=q['question_id'],model_config_id='model',repetition=1,
+                run_id=q['question_id']) for q in questions]
+            plan=dict(dataset_manifest_sha256='manifest',assignments=assignments,
+                baseline_records=[dict(question_id=q['question_id'],method='baseline') for q in questions])
+            folder=root/'dispatch/assignments/q2'; folder.mkdir(parents=True)
+            raw=json_bytes(self.s); (folder/'submission.json').write_bytes(raw)
+            (folder/'dispatch_receipt.json').write_bytes(json_bytes(dict(status='received',submission_sha256=digest(raw))))
+            outcome=root/'outcomes/t2/outcome.json'; outcome.parent.mkdir(parents=True)
+            outcome.write_bytes(json_bytes(self.o))
+            with patch('pmaf.live_outcomes.validate_outcome',return_value=self.o):
+                export_scores(dataset,root,plan,clock=lambda:'2026-11-09T10:02:00Z')
+            with (root/'analysis/rows.csv').open(newline='') as f: rows=list(csv.DictReader(f))
+            self.assertEqual(rows[0]['resolution_status'],'unresolved')
+            scored=next(r for r in rows if r['question_id']=='q2' and r['model_config_id']=='model')
+            self.assertEqual(scored['score_status'],'scored')
+            self.assertAlmostEqual(float(scored['brier_score']),.49)
+            self.assertIn('outcome',scored)
+
     def setUp(self):
         self.q=dict(question_id='q',threshold=2,scale=2,forecast_format='binary_probability',
             time=dict(presentation_utc='2026-11-02T10:00:00Z',submission_deadline_utc='2026-11-02T12:00:00Z',

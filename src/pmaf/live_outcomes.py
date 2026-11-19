@@ -180,7 +180,8 @@ def export_scores(dataset,root,plan,*,clock=now):
     report.update(at_utc=stamp,issues=problems)
     atomic_json(root/'analysis/summary.json',report)
     atomic_json(root/'analysis/rows.json',rows)
-    buffer=io.StringIO(newline='');writer=csv.DictWriter(buffer,fieldnames=list(rows[0]) if rows else [])
+    fields=list(dict.fromkeys(key for row in rows for key in row))
+    buffer=io.StringIO(newline='');writer=csv.DictWriter(buffer,fieldnames=fields)
     writer.writeheader();writer.writerows(rows)
     from os import replace
     temporary=root/'analysis/rows.csv.pending'
