@@ -290,6 +290,26 @@ class ResearchLoopTests(unittest.TestCase):
         reply=parse_reply(request,HttpResult(200,json.dumps(partial).encode(),'test'))
         self.assertEqual((reply.error,reply.finish_reason),('incomplete_or_refused','max_output_tokens'))
 
+    def test_google_text_tools_disable_native_calls_and_recover(self):
+        def response(reason, text=''):
+            return HttpResult(200,json.dumps({'candidates':[{'finishReason':reason,
+                'content':{'parts':[{'text':text}]}}],
+                'usageMetadata':{'promptTokenCount':12,'candidatesTokenCount':20}}).encode(),'test')
+        result=self.run_case([response('MALFORMED_FUNCTION_CALL'),
+            response('STOP','{"prediction":2,"markdown":"Used the supplied series."}')],
+            provider='Google',forecast_format='point',limits=Limits(narrated=True),minimal_submission=True)
+        self.assertEqual(result['value'],2)
+        self.assertEqual(self.calls[0]['toolConfig']['functionCallingConfig']['mode'],'NONE')
+        self.assertIn('native function',json.dumps(self.calls[1]))
+        self.assertEqual(self.calls[0]['generationConfig']['responseMimeType'],'application/json')
+
+    def test_google_stops_three_repeated_malformed_function_calls(self):
+        body={'candidates':[{'finishReason':'MALFORMED_FUNCTION_CALL','content':{'parts':[]}}]}
+        with self.assertRaisesRegex(ValueError,'Repeated incomplete'):
+            self.run_case([HttpResult(200,json.dumps(body).encode(),'test')]*3,
+                provider='Google',limits=Limits(narrated=True),minimal_submission=True)
+        self.assertEqual(len(self.calls),3)
+
     def test_deepseek_recovers_from_empty_successful_point_forecast_response(self):
         def response(content):
             body = {'choices':[{'finish_reason':'stop','message':{'content':content}}],
