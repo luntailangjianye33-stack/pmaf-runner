@@ -7,6 +7,15 @@ from pmaf.live_outcomes import export_scores, score_submission
 
 
 class LiveScoring(unittest.TestCase):
+    def test_frozen_scoring_does_not_read_inputs_or_modify_existing_exports(self):
+        with TemporaryDirectory() as temp:
+            root=Path(temp); (root/'scoring-frozen.json').write_text('{}')
+            analysis=root/'analysis'; analysis.mkdir()
+            report=analysis/'rows.csv'; report.write_bytes(b'preserved')
+            self.assertEqual(export_scores(root/'missing-dataset',root,{}),{'scoring_frozen':1})
+            self.assertEqual(report.read_bytes(),b'preserved')
+            self.assertEqual(sorted(p.name for p in root.iterdir()),['analysis','scoring-frozen.json'])
+
     def test_csv_exports_mixed_unresolved_and_scored_rows(self):
         import csv
         from unittest.mock import patch

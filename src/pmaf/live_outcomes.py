@@ -112,6 +112,8 @@ def read_retry_submission(assignment, paths, stamp):
 
 
 def export_scores(dataset,root,plan,*,clock=now):
+    if (Path(root)/'scoring-frozen.json').exists():
+        return {'scoring_frozen': 1}
     dataset,root=Path(dataset),Path(root);stamp=clock();manifest_sha=plan['dataset_manifest_sha256']
     questions={q['question_id']:q for q in read_json(dataset/'questions.json')}
     config=read_json(dataset/'experiment.json');outcomes={};problems={};rows=[]
