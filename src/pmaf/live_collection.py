@@ -74,6 +74,10 @@ def collect_target(dataset,root,target,manifest_sha,*,fetch=fetch_public,clock=n
                 canonical=url.replace('/eurostat/en/web/','/eurostat/web/')
                 if urlsplit(canonical).hostname!='ec.europa.eu': continue
                 raw,source=acquire(f'release-{i}.html',canonical)
+                if kind=='reviewed_official_release_table':
+                    # The latest EU27 protocol requires reviewed table identification.
+                    # Never apply a historical parser/offset or latest-API substitute.
+                    continue
                 account=dict(dataset=target['dataset'],series_key=target['series_key'],
                     reference_month=target['reference_period'],unit=target['unit'],
                     resolution=dict(target['resolution'],unit=target['unit'],vintage=target['vintage']))
@@ -88,7 +92,7 @@ def collect_target(dataset,root,target,manifest_sha,*,fetch=fetch_public,clock=n
                     resolved_at_utc=clock(),reviewer='strict-eurostat-release-parser-v1',locator=extracted,
                     sources=[source],publication_time_basis='publisher-declared, not earliest-worldwide proof')
                 immutable(out/'outcome.json',json_bytes(record));status='resolved'
-            else: status='official_release_not_yet_resolved'
+            else: status='review_required' if kind=='reviewed_official_release_table' else 'official_release_not_yet_resolved'
         elif kind not in NATIONAL_KINDS:
             allowed={'assets.publishing.service.gov.uk','economy-finance.ec.europa.eu','ec.europa.eu'}
             documents=[u for u in links if urlsplit(u).hostname in allowed and any(

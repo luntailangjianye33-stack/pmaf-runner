@@ -13,7 +13,9 @@ from .store import immutable
 # runtime configuration is supplied. Older releases keep their original contract.
 NOVEMBER_6_EXPERIMENT = 'pmaf_multidomain_32_20261106'
 EU_MAIN_EXPERIMENT = 'pmaf_eu_multidomain_32_20261120'
-MINIMAL_NOTE_EXPERIMENTS = {NOVEMBER_6_EXPERIMENT, EU_MAIN_EXPERIMENT}
+EU27_EXPERIMENT = 'pmaf_eu27_only_20261120'
+REGISTERED_EU_EXPERIMENTS = {EU_MAIN_EXPERIMENT, EU27_EXPERIMENT}
+MINIMAL_NOTE_EXPERIMENTS = {NOVEMBER_6_EXPERIMENT, *REGISTERED_EU_EXPERIMENTS}
 FINAL_VALUE_WORDING = {
     'binary_probability': (
         'Return one JSON object with a probability field between 0 and 1.',

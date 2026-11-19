@@ -52,8 +52,6 @@ def cycle(config,cloud,*,clock=now):
                 issues['outcome_requires_review']=1
         try: issues.update(export_scores(dataset,root,plan,clock=clock))
         except Exception as exc: issues['scoring_failure']=type(exc).__name__
-        for receipt in (root/'dispatch/assignments').glob('*/dispatch_receipt.json'):
-            if read_json(receipt)['status'] in ('held','missed'): issues['assignment_requires_review']=1
         try:
             heartbeat=read_json(root/'process-heartbeat.json')
             if not 0<=(utc_time(clock())-utc_time(heartbeat['at_utc'])).total_seconds()<90:

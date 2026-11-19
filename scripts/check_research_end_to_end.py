@@ -12,6 +12,7 @@ from pmaf.research_audit import ResearchAudit
 from pmaf.research_budget import ResearchBudget
 from pmaf.research_pricing import PricedBudget
 from pmaf.research_loop import run_assignment,Limits
+from pmaf.review_policy import fingerprint
 from pmaf.research_tools import ResearchTools, socket_calculator, isolated_python, socket_document, isolated_document
 from pmaf.providers.http import HttpTransport
 from pmaf.native_search import search_request
@@ -144,7 +145,8 @@ def main():
             'and your own provider backend. If the evidence is approved, return final value 0.5 '
             'and cite its approved event ID. If withheld, return final value 0.5 with empty sources. '
             'Do not search again. Do not use calculation or download in this test.')
-        result={'model_config_id':m['config_id'],'at_utc':stamp.isoformat()}
+        result={'model_config_id':m['config_id'],'at_utc':stamp.isoformat(),
+                'source_review_policy_sha256':fingerprint()}
         if a.narrated:
             result.update(probe='forecast-json-markdown-v1',document_image=document_image,provider=m['provider'],api_model_id=m['api_model_id'])
         try:

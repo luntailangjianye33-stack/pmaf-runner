@@ -31,12 +31,12 @@ def submit_due(dataset, output, expected_manifest_sha256, *, preflight=None, act
     config = read_json(root / 'experiment.json')
     readiness = read_json(root / 'readiness.json')
     questions = read_json(root / 'questions.json')
-    from .runtime_plan import EU_MAIN_EXPERIMENT
-    if config.get('experiment_id') == EU_MAIN_EXPERIMENT:
+    from .runtime_plan import REGISTERED_EU_EXPERIMENTS
+    if config.get('experiment_id') in REGISTERED_EU_EXPERIMENTS:
         from .live_dispatch import verify_eu_registration
         if not activation or activation.get('dataset_manifest_sha256') != expected_manifest_sha256 or activation.get('acceptance_passed') is not True or preflight is None:
             raise ValueError('EU baseline submission requires verified activation and pre-opening checks')
-        first_opening=min(utc_time(q['time']['presentation_utc']) for q in questions)
+        first_opening=min((q['time']['presentation_utc'] for q in questions),key=utc_time)
         verify_eu_registration(manifest,config,activation,first_opening)
         frozen = utc_time(manifest['content_frozen_at_utc'])
     else:

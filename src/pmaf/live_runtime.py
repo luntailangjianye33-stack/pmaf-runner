@@ -82,6 +82,9 @@ class Runtime:
             raise ValueError('The selected experiment requires narrated mode')
         if self.limits.narrated and self.plan['repetitions'] != 1:
             raise ValueError('The narrated experiment requires one assignment per model and question')
+        from .review_policy import verify_binding
+        verify_binding(config,self.activation,
+            read_json(config['narrated_acceptance']) if config.get('narrated_acceptance') else None)
         self.document_image=None
         if self.limits.narrated:
             self.document_image=verify_narrated_acceptance(self.plan, self.activation, config.get('narrated_acceptance'))
@@ -159,6 +162,18 @@ class Runtime:
             self.executor.shutdown()
 
     def tick(self):
+        from .scheduler import RunnerLockBusy
+        try:
+            return self._tick()
+        except RunnerLockBusy:
+            # Operations may briefly hold the dispatch/baseline lock for backup.
+            # Keep this process and its in-flight futures alive; retry next tick.
+            status = {'at_utc': now(), 'experiment_id': self.plan['experiment_id'],
+                      'status': 'waiting_for_shared_lock', 'running': len(self.pending)}
+            atomic_json(self.root/'heartbeat.json', status)
+            return status
+
+    def _tick(self):
         if utc_time(now())>utc_time(read_json(self.dataset/'experiment.json')['end_utc']):
             from .live_outcomes import export_scores
             export_scores(self.dataset,self.root,self.plan)

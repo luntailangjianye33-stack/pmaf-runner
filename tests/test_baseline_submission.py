@@ -41,6 +41,27 @@ class BaselineSubmission(unittest.TestCase):
         with patch('pmaf.baseline_submission.now', return_value=time):
             return submit_due(self.root, self.out, self.pin)
 
+    def test_eu27_requires_registration_before_baseline_submission(self):
+        from pmaf.runtime_plan import EU27_EXPERIMENT
+        self.files['experiment.json']['experiment_id']=EU27_EXPERIMENT
+        self.pin=self.save()
+        with self.assertRaisesRegex(ValueError,'verified activation'):
+            self.tick('2026-11-02T10:00:01Z')
+
+    def test_eu27_valid_registration_allows_baseline(self):
+        from pmaf.runtime_plan import EU27_EXPERIMENT
+        self.files['experiment.json'].update(experiment_id=EU27_EXPERIMENT,content_frozen=True)
+        self.save()
+        manifest=json.loads((self.root/'manifest.json').read_text())
+        manifest.update(content_frozen=True,content_frozen_at_utc='2026-10-29T00:00:00Z')
+        raw=json_bytes(manifest); (self.root/'manifest.json').write_bytes(raw); pin=digest(raw)
+        activation={'dataset_manifest_sha256':pin,'acceptance_passed':True,
+            'frozen_at_utc':'2026-10-30T01:00:00Z','osf_registration':{'id':'test0',
+            'dataset_manifest_sha256':pin,'submitted_at_utc':'2026-10-30T00:00:00Z'}}
+        with patch('pmaf.baseline_submission.now',return_value='2026-11-02T10:00:01Z'):
+            result=submit_due(self.root,self.out,pin,activation=activation,preflight=lambda *a:None)
+        self.assertEqual(result['submitted'],3)
+
     def test_real_submission_contract_and_restart_no_duplicates(self):
         self.assertEqual(self.tick('2026-11-02T09:00:00Z')['waiting'],3)
         self.assertEqual(self.tick('2026-11-02T10:00:01Z')['submitted'],3)

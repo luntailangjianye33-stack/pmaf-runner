@@ -7,6 +7,20 @@ from pmaf.configuration import read_json
 
 
 class Collection(unittest.TestCase):
+    def test_reviewed_table_never_uses_automatic_parser(self):
+        with tempfile.TemporaryDirectory() as temp:
+            target=dict(target_id='t',publisher='Eurostat',
+                time={'release_utc':'2026-11-09T10:00:00Z'},
+                resolution={'entrypoint':'https://ec.europa.eu/eurostat/news/euro-indicators',
+                            'kind':'reviewed_official_release_table'})
+            body=b'<a href="/eurostat/web/products-euro-indicators/w/4-09112026-ap">release</a>'
+            def fetch(url,**kw): return body,'text/html',[url]
+            with patch('pmaf.live_collection.inspect_release') as parser:
+                self.assertEqual(collect_target(temp,temp,target,'a'*64,fetch=fetch,
+                    clock=lambda:'2026-11-09T10:01:00Z'),'review_required')
+                parser.assert_not_called()
+            self.assertFalse((Path(temp)/'outcomes/t/outcome.json').exists())
+
     def test_only_validated_exact_release_becomes_outcome_and_restart_does_not_fetch(self):
         with tempfile.TemporaryDirectory() as temp:
             t=dict(target_id='t',publisher='Eurostat',dataset='sts_sepr_m',series_key={'geo':'EA21'},

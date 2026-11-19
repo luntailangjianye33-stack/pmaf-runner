@@ -49,6 +49,10 @@ def default_settings(experiment):
     }
 
 
+class RunnerLockBusy(RuntimeError):
+    """A live process currently holds the requested scheduling lock."""
+
+
 class RunnerLock:
     """OS-owned local lock; released even if the process crashes. Never delete it."""
 
@@ -74,7 +78,7 @@ class RunnerLock:
                 fcntl.flock(self.file.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError:
             self.file.close()
-            raise RuntimeError("Another scheduler owns this experiment") from None
+            raise RunnerLockBusy("Another scheduler owns this experiment") from None
         return self
 
     def __exit__(self, *args):

@@ -290,13 +290,29 @@ class ResearchLoopTests(unittest.TestCase):
         reply=parse_reply(request,HttpResult(200,json.dumps(partial).encode(),'test'))
         self.assertEqual((reply.error,reply.finish_reason),('incomplete_or_refused','max_output_tokens'))
 
+    def test_deepseek_recovers_from_empty_successful_point_forecast_response(self):
+        def response(content):
+            body = {'choices':[{'finish_reason':'stop','message':{'content':content}}],
+                    'usage':{'prompt_tokens':12,'completion_tokens':100}}
+            return HttpResult(200,json.dumps(body).encode(),'test')
+
+        result = self.run_case([
+            response(''),
+            response('{"prediction":0.2,"markdown":"Used the supplied history."}'),
+        ], provider='DeepSeek', forecast_format='point', limits=Limits(narrated=True),
+            minimal_submission=True)
+        self.assertEqual(result['value'], 0.2)
+        self.assertIn('compact complete JSON', json.dumps(self.calls[1]))
+        self.assertEqual(len(self.reservations), 2)
+        self.assertEqual(len(self.usage), 2)
+
     def test_deepseek_stops_after_three_consecutive_incomplete_outputs(self):
         def response(reason, content):
             body = {'choices':[{'finish_reason':reason,'message':{'content':content}}],
                     'usage':{'prompt_tokens':12,'completion_tokens':100}}
             return HttpResult(200,json.dumps(body).encode(),'test')
 
-        actions = [response('length',''), response('stop','{'), response('length','')]
+        actions = [response('length',''), response('stop','{'), response('stop','')]
         with self.assertRaisesRegex(ValueError, 'Repeated incomplete'):
             self.run_case(actions, provider='DeepSeek', limits=Limits(narrated=True),
                           minimal_submission=True)

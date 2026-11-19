@@ -67,6 +67,50 @@ def score_submission(question,submission,outcome,stamp,experiment_end):
                 score_reason=';'.join(reasons) or None,scored_at_utc=stamp)
 
 
+def index_retry_receipts(root):
+    receipts = {}
+    for path in sorted((root/'amendments').glob('*/*/receipt.json')):
+        receipts.setdefault(path.parent.name, []).append(path)
+    return receipts
+
+
+def read_retry_submission(assignment, paths, stamp):
+    """Select the earliest valid amendment for the original held assignment."""
+    run_id = assignment['run_id']
+    identity = {key: assignment[key] for key in (
+        'experiment_id', 'question_id', 'model_config_id', 'repetition',
+        'dataset_manifest_sha256')}
+    opening = utc_time(assignment['time']['presentation_utc'])
+    deadline = utc_time(assignment['time']['submission_deadline_utc'])
+    candidates = []
+    invalid = False
+    for path in paths:
+        try:
+            receipt = read_json(path)
+            if receipt['status'] != 'received':
+                continue
+            raw = (path.parent/'submission.json').read_bytes()
+            if receipt['retry_of'] != run_id or digest(raw) != receipt['submission_sha256']:
+                raise ValueError('Retry receipt binding mismatch')
+            source = read_json(path.parent/'submission.json')
+            started = utc_time(source['started_at_utc'])
+            received = utc_time(source['received_at_utc'])
+            if source['identity'] != identity or not opening <= started <= received <= deadline:
+                raise ValueError('Retry submission binding or response window mismatch')
+            if not received <= utc_time(receipt['at_utc']) <= utc_time(stamp):
+                raise ValueError('Retry receipt chronology mismatch')
+            if 'received_at_utc' in receipt and utc_time(receipt['received_at_utc']) != received:
+                raise ValueError('Retry receipt submission time mismatch')
+            value = number(source['value'])
+            if assignment['forecast_format'] == 'binary_probability' and not 0 <= value <= 1:
+                raise ValueError('Retry probability outside unit interval')
+        except (OSError, ValueError, KeyError, TypeError):
+            invalid = True
+            continue
+        candidates.append((received, path, source))
+    return (min(candidates, key=lambda item: (item[0], item[1]))[2] if candidates else None), invalid
+
+
 def export_scores(dataset,root,plan,*,clock=now):
     dataset,root=Path(dataset),Path(root);stamp=clock();manifest_sha=plan['dataset_manifest_sha256']
     questions={q['question_id']:q for q in read_json(dataset/'questions.json')}
@@ -80,6 +124,7 @@ def export_scores(dataset,root,plan,*,clock=now):
         except (OSError,ValueError,KeyError,TypeError):
             outcomes[target]=None;problems[target]='invalid_outcome_evidence'
     assignments=list(plan['assignments'])
+    retry_receipts = index_retry_receipts(root)
     bases={b['question_id']:b for b in plan['baseline_records']}
     baseline_receipts={}
     for path in (root/'baselines/baseline_submissions').glob('*/receipt.json'):
@@ -106,6 +151,12 @@ def export_scores(dataset,root,plan,*,clock=now):
                     raw=(folder/'submission.json').read_bytes()
                     if digest(raw)!=receipt['submission_sha256']: raise ValueError('Submission changed')
                     source=read_json(folder/'submission.json')
+                elif receipt['status']=='held' and run_id in retry_receipts:
+                    source, invalid = read_retry_submission(assignment, retry_receipts[run_id], stamp)
+                    if invalid: problems['invalid_retry_submission'] = 1
+                if receipt['status'] in ('held', 'missed') and source is None:
+                    problems['assignment_requires_review'] = 1
+                if source is not None:
                     submission=dict(value=source['value'],received_at_utc=source['received_at_utc'],
                         started_at_utc=source['started_at_utc'])
         row=dict(question_id=q['question_id'],model_config_id=assignment['model_config_id'],

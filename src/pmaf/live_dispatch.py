@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 from .accounts import digest,json_bytes
 from .configuration import read_json,utc_time
-from .runtime_plan import EU_MAIN_EXPERIMENT,build_plan,prompt_for
+from .runtime_plan import EU_MAIN_EXPERIMENT,REGISTERED_EU_EXPERIMENTS,build_plan,prompt_for
 from .scheduler import RunnerLock
 from .store import immutable
 
@@ -109,13 +109,13 @@ def verify_activation(dataset, activation):
     root=Path(dataset)
     manifest=read_json(root/'manifest.json')
     config=read_json(root/'experiment.json')
-    if config.get('experiment_id') != EU_MAIN_EXPERIMENT and any(
+    if config.get('experiment_id') not in REGISTERED_EU_EXPERIMENTS and any(
         item.get('formal_freeze') is not True or item.get('dispatch_enabled') is not True
         for item in (manifest,config)
     ):
         raise ValueError('Dataset is not formally activated')
     plan=build_plan(root)
-    if config.get('experiment_id') == EU_MAIN_EXPERIMENT:
+    if config.get('experiment_id') in REGISTERED_EU_EXPERIMENTS:
         verify_eu_registration(manifest,config,activation,plan['first_opening_utc'])
     if activation.get('dataset_manifest_sha256')!=plan['dataset_manifest_sha256']:
         raise ValueError('Activation references another dataset')
