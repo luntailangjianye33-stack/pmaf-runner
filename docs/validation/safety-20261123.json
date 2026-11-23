@@ -70,10 +70,17 @@
       "1799856281720691133"
     ],
     "notification_recipient_verified": true,
-    "email_delivery": "not yet confirmed",
+    "email_delivery": {
+      "confirmed": true,
+      "received_at_jst": "2026-11-23T15:12:35+09:00",
+      "monitor_id": "pmaf-eu27-main-20261120",
+      "message_id": "1a20708f01c12204",
+      "reason": "Existing held assignments and stopped main; no new forecast dispatch"
+    },
     "calendar_reminders_verified": 16,
     "reserve_targets": 3,
     "reserve_questions": 6,
-    "reserve_registered": false
+    "reserve_registered": false,
+    "heartbeat_absence_policy": "configured for 300 seconds; no deliberate five-minute interruption test"
   }
 }
