@@ -38,7 +38,10 @@ def dispatch_tick(plan, root, execute, *, clock=now, workers=72, executor=None, 
             receipt=folder/'dispatch_receipt.json'
             if pending is not None and run_id in pending:
                 counts['running']+=1;continue
-            if receipt.exists(): counts['existing']+=1; continue
+            if receipt.exists():
+                status=read_json(receipt).get('status')
+                counts[status if status in ('held','missed') else 'existing']+=1
+                continue
             stamp=clock(); current=utc_time(stamp)
             t=assignment['time']
             if current<utc_time(t['presentation_utc']): counts['waiting']+=1; continue

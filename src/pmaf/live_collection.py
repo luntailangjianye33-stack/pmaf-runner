@@ -16,6 +16,7 @@ from .resolve import inspect_release
 from .store import immutable
 from .operations import atomic_json
 from .live_dispatch import now
+from .resolution_metadata import with_resolution
 
 
 class Links(HTMLParser):
@@ -47,6 +48,7 @@ def collect_target(dataset,root,target,manifest_sha,*,fetch=fetch_public,clock=n
         return raw,source
     status='review_required';error=None
     try:
+        target=with_resolution(dataset,target)
         kind=target['resolution'].get('kind')
         if kind in NATIONAL_KINDS:
             hosts=NATIONAL_KINDS[kind]

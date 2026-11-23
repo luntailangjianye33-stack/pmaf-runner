@@ -26,6 +26,13 @@ class DispatchTests(unittest.TestCase):
     def test_no_late_send(self):
         self.assertEqual(self.tick('2026-11-02T12:00:00Z')['missed'],1)
         self.assertEqual(self.calls,[])
+    def test_held_receipt_remains_visible_after_restart(self):
+        immutable(self.root/'assignments'/('a'*64)/'dispatch_receipt.json',
+                  json_bytes({'status':'held','error_type':'ValueError'}))
+        counts=self.tick('2026-11-02T12:00:00Z')
+        self.assertEqual(counts['held'],1)
+        self.assertEqual(counts['existing'],0)
+        self.assertEqual(self.calls,[])
     def test_dispatch_tolerance_preserved(self):
         self.assertEqual(self.tick('2026-11-02T10:01:01Z')['missed'],1)
         self.assertEqual(self.calls,[])

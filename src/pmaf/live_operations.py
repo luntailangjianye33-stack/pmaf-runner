@@ -45,7 +45,9 @@ def cycle(config,cloud,*,clock=now):
     root=Path(config['state']);dataset=Path(config['dataset']);ops=config['operations']
     issues={};stamp=clock();plan=build_plan(dataset)
     with RunnerLock(root/'operations-lock'):
-        results=collect(dataset,root,plan['dataset_manifest_sha256'],clock=clock)
+        # Manual acquisition leaves pre-opening source checks in live_runtime active.
+        if not (root/'manual-outcomes.json').exists():
+            collect(dataset,root,plan['dataset_manifest_sha256'],clock=clock)
         for path in (root/'outcomes').glob('*/last-collection.json'):
             record=read_json(path)
             if not (path.parent/'outcome.json').exists() and record['status'] in ('review_required','acquisition_failed'):

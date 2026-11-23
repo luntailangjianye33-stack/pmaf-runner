@@ -24,6 +24,7 @@ from .configuration import read_json,loads,utc_time
 from .public_research import fetch_public
 from .operations import atomic_json
 from .store import immutable
+from .resolution_metadata import with_resolution
 
 
 def eurostat_decision(target,events,data,stamp):
@@ -123,6 +124,7 @@ def check_target(dataset,root,target,questions,manifest_sha,*,fetch=fetch_public
             acquired_at_utc=clock(),sha256=files[name],content_type=mime)))
         return raw
     try:
+        target=with_resolution(dataset,target,questions)
         if target['publisher']=='Eurostat':
             events=loads(acquire('calendar.json',target['calendar_url']).decode('utf-8'))
             data=loads(acquire('statistics.json',target['source_url']).decode('utf-8'))
