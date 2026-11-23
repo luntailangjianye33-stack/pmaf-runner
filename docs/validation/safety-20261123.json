@@ -1,0 +1,79 @@
+{
+  "assignments": 192,
+  "baseline_submissions": 32,
+  "faults": {
+    "interrupted_claim": {
+      "automatic_replay_calls": 0,
+      "status": "PASS",
+      "synthetic_transport_calls": 0
+    },
+    "json_write_failure": {
+      "automatic_replay_calls": 0,
+      "status": "PASS",
+      "synthetic_transport_calls": 1
+    },
+    "source_hold": {
+      "automatic_replay_calls": 0,
+      "status": "PASS",
+      "synthetic_transport_calls": 0
+    },
+    "timeout": {
+      "automatic_replay_calls": 0,
+      "status": "PASS",
+      "synthetic_transport_calls": 1
+    }
+  },
+  "limits": [
+    "Provider responses, source decisions, clock and outcome values are synthetic.",
+    "Production activation, real APIs, notification delivery and VM acceptance are separate checks."
+  ],
+  "markdown_notes": 192,
+  "paid_calls": 0,
+  "production_ready": false,
+  "questions": 32,
+  "runner_source_sha256": {
+    "live_dispatch.py": "45326c4c0b80fefcaa83f4207cbde93cbf772272b65c0dd250f2ba5d5a6bc26c",
+    "live_operations.py": "1f3a55e5f1abcb04890ccf32c2d0d201654a4ce677c51319c83392818427e857",
+    "live_outcomes.py": "df365009a79a6566fa5f13a5f882f0fdcfb90f3a930c5f3d04fe7248b3c8a0aa",
+    "live_preflight.py": "4c5d9681b2d6c26089c89c86ee4f3247a53e5679282ca2d35f886703925a9d6b",
+    "live_readiness.py": "d3af29eb03c52a3078c8dbf87c8945b2f12407df800d26028d4ea1c7b714f78c",
+    "live_runtime.py": "3cad8cfa5af3d9eddbd9e5ccd838a18a9c53d856c38df1c00974048bdf2aaa88",
+    "research_loop.py": "50fdfd57dd9eeeb198b60e6b3a41af751aba2ddd89308a15877bc5260f12eec1",
+    "resolution_metadata.py": "21d0eb5aebc4deda6193307ab8c068da497e48002afef0af81228d90f8bd1e51"
+  },
+  "scope": "offline_synthetic_rehearsal",
+  "scored_rows": 224,
+  "source_manifest_sha256": "b15be6b56f130375102be0e1db4922a26a4ac253bd2064c655b714ff067fe841",
+  "source_unchanged": true,
+  "status": "PASS",
+  "submission_json": 192,
+  "synthetic_transport_calls": 192,
+  "vm_verified": false,
+  "verification_summary": {
+    "full_suite": {
+      "tests": 334,
+      "skipped": 8
+    },
+    "after_final_monitoring_change": {
+      "targeted_tests": 8,
+      "local_rehearsal": "PASS",
+      "vm_rehearsal": "PASS"
+    },
+    "vm_unit_tests": 8,
+    "deployed_source_hashes_match": true,
+    "ntp_synchronized": true,
+    "main_service": "inactive",
+    "main_timer": "inactive",
+    "operations_timer": "active",
+    "notification_policies": [
+      "4399255875921635261",
+      "1799856281720691133"
+    ],
+    "notification_recipient_verified": true,
+    "email_delivery": "not yet confirmed",
+    "calendar_reminders_verified": 16,
+    "reserve_targets": 3,
+    "reserve_questions": 6,
+    "reserve_registered": false
+  }
+}

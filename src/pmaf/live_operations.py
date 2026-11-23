@@ -15,6 +15,8 @@ from .scheduler import RunnerLock
 from .live_dispatch import now
 from .live_collection import collect_due as collect
 from .live_outcomes import export_scores
+from .live_readiness import inspect_progress,inspect_manual_outcomes
+from .live_preflight import collect_early
 
 
 def snapshot(root,destination):
@@ -45,6 +47,16 @@ def cycle(config,cloud,*,clock=now):
     root=Path(config['state']);dataset=Path(config['dataset']);ops=config['operations']
     issues={};stamp=clock();plan=build_plan(dataset)
     with RunnerLock(root/'operations-lock'):
+        progress=inspect_progress(root,plan,stamp)
+        issues.update(progress['issues'])
+        atomic_json(root/'operations/progress.json',progress)
+        try:
+            collect_early(dataset,root,plan['dataset_manifest_sha256'],clock=clock)
+            for stage in ('24h','1h'):
+                for path in (root/'early-checks'/stage/'preflight').glob('*/decision.json'):
+                    if read_json(path)['status']!='PASS':issues['early_source_review_required']=1
+        except (OSError,ValueError,KeyError,TypeError):issues['early_check_failed']=1
+        issues.update(inspect_manual_outcomes(dataset,root,plan,stamp))
         # Manual acquisition leaves pre-opening source checks in live_runtime active.
         if not (root/'manual-outcomes.json').exists():
             collect(dataset,root,plan['dataset_manifest_sha256'],clock=clock)
@@ -82,7 +94,8 @@ def cycle(config,cloud,*,clock=now):
             if utc_time(q['time']['presentation_utc'])<=utc_time(stamp): continue
             decision=root/'preflight'/q['question_id']/'decision.json'
             if decision.exists() and read_json(decision)['status']!='PASS': issues['preflight_requires_review']=1
-        cloud.publish(ops,issues)
+        # An intentional scoring freeze is status, not a production failure.
+        cloud.publish(ops,{k:v for k,v in issues.items() if k!='scoring_frozen'})
         result=dict(at_utc=clock(),issues=issues,forecast_api_calls=0)
         atomic_json(root/'operations/health.json',result)
         return result

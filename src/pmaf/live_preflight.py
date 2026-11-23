@@ -224,3 +224,24 @@ def collect_due(dataset,root,manifest_sha,*,clock=None):
     with ThreadPoolExecutor(max_workers=4) as pool:
         return dict(zip((t['target_id'] for t,q in jobs),pool.map(
             lambda pair:check_target(dataset,root,*pair,manifest_sha,clock=clock),jobs)))
+
+
+def collect_early(dataset,root,manifest_sha,*,clock=None):
+    """Check at T-24h and T-1h, separate from the mandatory T-5min decision."""
+    clock=clock or (lambda:datetime.now(timezone.utc).isoformat())
+    at=utc_time(clock());questions=read_json(Path(dataset)/'questions.json');jobs=[]
+    for target in read_json(Path(dataset)/'targets.json'):
+        remaining=(utc_time(target['time']['presentation_utc'])-at).total_seconds()
+        if not 300<remaining<=86400:continue
+        stage='1h' if remaining<=3600 else '24h'
+        destination=Path(root)/'early-checks'/stage
+        selected=[q for q in questions if q['target_id']==target['target_id']]
+        marker=destination/'preflight'/selected[0]['question_id']/'decision.json'
+        if marker.exists():
+            old=read_json(marker)
+            if old['status']=='PASS':continue
+            if (at-utc_time(old['checked_at_utc'])).total_seconds()<900:continue
+        jobs.append((target,selected,destination))
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        return dict(zip((t['target_id'] for t,q,d in jobs),pool.map(
+            lambda job:check_target(dataset,job[2],job[0],job[1],manifest_sha,clock=clock),jobs)))

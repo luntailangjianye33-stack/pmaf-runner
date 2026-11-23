@@ -88,6 +88,10 @@ class Runtime:
         self.document_image=None
         if self.limits.narrated:
             self.document_image=verify_narrated_acceptance(self.plan, self.activation, config.get('narrated_acceptance'))
+        from .runtime_plan import EU27_EXPERIMENT
+        if self.plan['experiment_id']==EU27_EXPERIMENT:
+            from .live_readiness import require_acceptance
+            require_acceptance(self.root,self.plan)
         self.pending={}
         self.executor=ThreadPoolExecutor(max_workers=config['workers'])
         self.keys=from_config(config['credentials'])
