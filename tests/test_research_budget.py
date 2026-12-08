@@ -1,8 +1,11 @@
 import tempfile
+import threading
+import time
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from pmaf.research_budget import ResearchBudget
+from pmaf.research_budget import ResearchBudget, budget_lock
+from pmaf.scheduler import RunnerLock
 
 
 class BudgetTests(unittest.TestCase):
@@ -60,6 +63,22 @@ class BudgetTests(unittest.TestCase):
             accepted=list(pool.map(reserve,range(12)))
         self.assertEqual(sum(accepted),5)
         self.assertEqual(self.budget.committed(),100)
+
+    def test_budget_lock_waits_for_transaction_longer_than_fifteen_seconds(self):
+        acquired = threading.Event()
+
+        def hold_transaction():
+            with RunnerLock(self.root):
+                acquired.set()
+                time.sleep(16)
+
+        holder = threading.Thread(target=hold_transaction)
+        holder.start()
+        self.addCleanup(holder.join)
+        self.assertTrue(acquired.wait(5))
+        started = time.monotonic()
+        with budget_lock(self.root):
+            self.assertGreaterEqual(time.monotonic() - started, 15)
 
 
 if __name__ == '__main__':

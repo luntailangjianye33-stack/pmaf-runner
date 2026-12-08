@@ -16,7 +16,7 @@ from .store import immutable
 @contextmanager
 def budget_lock(root):
     """Serialize short budget transactions across threads and processes."""
-    deadline=time.monotonic()+15
+    deadline=time.monotonic()+300
     while True:
         lock=RunnerLock(root)
         try:
